@@ -185,7 +185,7 @@ button,input,select{font:inherit;color:inherit}
 .mf-item-kv span{color:var(--muted)}
 .mf-item-kv b{font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink2)}
 .mf-item-act{display:flex;gap:8px;margin-top:13px}
-.mf-item-act button{flex:1;border:1px solid var(--line);background:#1d2126;border-radius:11px;padding:10px;font-size:12.5px;cursor:pointer;color:var(--ink2)}
+.mf-item-act button{flex:1;border:1px solid var(--line);background:#1d2126;border-radius:11px;padding:10px 6px;font-size:12px;cursor:pointer;color:var(--ink2);white-space:nowrap}
 .mf-item-act button.primary{background:var(--accent-soft);color:var(--accent-2);border-color:var(--accent-line);font-weight:700}
 .mf-item-act button.danger{color:var(--muted);flex:0 0 auto;padding-inline:14px;background:transparent}
 
@@ -222,7 +222,14 @@ button,input,select{font:inherit;color:inherit}
   .mf-hero .mf-table td.v{font-size:21px}
   .mf-gel b{font-size:46px}
 }
+#print-sheet{display:none}
 @media print{
+  body.printing .mf-head,body.printing .mf-main,body.printing .mf-nav{display:none!important}
+  body.printing #print-sheet{display:block!important;color:#000;background:#fff;padding:16px;font-size:14px}
+  body.printing #print-sheet h2{font-size:18px;margin:0 0 6px}
+  body.printing #print-sheet p{margin:6px 0;color:#333}
+  body.printing #print-sheet table{width:100%;border-collapse:collapse;margin:12px 0}
+  body.printing #print-sheet th,body.printing #print-sheet td{border-bottom:1px solid #999;padding:7px;text-align:right}
   .mf-nav,.mf-install{display:none!important}
   body{background:#fff;color:#000;padding:0}
   .mf-card,.mf-hero{box-shadow:none;border-color:#ccc}
@@ -274,7 +281,7 @@ button,input,select{font:inherit;color:inherit}
         <p class="mf-hint">من إجمالي الخلطة · المعتاد <span class="num">٠–٢٠٪</span> في التصفيح، والصب أعلى <span id="mix-filler-badge"></span></p>
       </div>
       <div class="mf-field">
-        <label class="mf-label" for="mix-mekp">المصلد (MEKP) <span class="mf-hint-inline">من وزن الراتنج</span></label>
+        <label class="mf-label" for="mix-mekp">المصلد <span class="mf-hint-inline">سائل التصلب · من وزن الراتنج</span></label>
         <div class="mf-inwrap">
           <input id="mix-mekp" type="number" inputmode="decimal" min="0.1" max="6" step="0.1" value="1.5">
           <span class="mf-unit">%</span>
@@ -282,7 +289,7 @@ button,input,select{font:inherit;color:inherit}
         <p class="mf-hint">المعتاد <span class="num">١–٢٪</span> · المدى العملي <span class="num">٠٫٥–٣٪</span> <span id="mix-mekp-badge"></span></p>
       </div>
       <div class="mf-field">
-        <label class="mf-label" for="mix-accel">المسرّع (كوبالت) <span class="mf-hint-inline">من وزن الراتنج</span></label>
+        <label class="mf-label" for="mix-accel">المسرّع <span class="mf-hint-inline">سائل تسريع التصلب · من وزن الراتنج</span></label>
         <div class="mf-inwrap">
           <input id="mix-accel" type="number" inputmode="decimal" min="0" max="3" step="0.1" value="0">
           <span class="mf-unit">%</span>
@@ -307,7 +314,7 @@ button,input,select{font:inherit;color:inherit}
         <tbody id="mix-weights"></tbody>
       </table>
       <p class="mf-note" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#dbe6f2">
-        المرجع النهائي هو نشرة بيانات المورّد (TDS) للراتنج المستخدم عندك، والنسب هنا إرشادية.
+        المرجع النهائي هو نشرة بيانات المورّد للراتنج المستخدم عندك، والنسب هنا إرشادية.
       </p>
     </div>
 
@@ -348,7 +355,7 @@ button,input,select{font:inherit;color:inherit}
       <div id="lam-layers"></div>
       <button class="mf-add" id="lam-add">+ إضافة طبقة</button>
       <div class="mf-field" style="margin-top:16px">
-        <label class="mf-label" for="lam-vf">نسبة الفايبر الحجمية (Vf)</label>
+        <label class="mf-label" for="lam-vf">نسبة الفايبر الحجمية</label>
         <div class="mf-inwrap">
           <input id="lam-vf" type="number" inputmode="decimal" min="5" max="70" step="1" value="20">
           <span class="mf-unit">%</span>
@@ -380,6 +387,10 @@ button,input,select{font:inherit;color:inherit}
     <div class="mf-card">
       <h2>الخلطات المحفوظة</h2>
       <p class="mf-lead">محفوظة على هذا الجهاز فقط، بدون حساب ولا إنترنت.</p>
+      <div class="mf-grid2" style="grid-template-columns:1.5fr 1fr;margin-bottom:13px">
+        <div class="mf-inwrap"><input id="saved-q" type="search" placeholder="ابحث بالاسم أو الرقم أو المنتج" style="direction:rtl;text-align:right;font-size:14px;font-weight:500"></div>
+        <div class="mf-inwrap"><input id="saved-dept" type="text" placeholder="فلترة بالقسم" style="direction:rtl;text-align:right;font-size:14px;font-weight:500"></div>
+      </div>
       <div id="saved-list"></div>
     </div>
     <div class="mf-card">
@@ -401,8 +412,8 @@ button,input,select{font:inherit;color:inherit}
       <table class="mf-table">
         <thead><tr><th>البند</th><th style="text-align:left">المدى</th></tr></thead>
         <tbody>
-          <tr><td>المصلد MEKP من الراتنج</td><td class="v">١–٢٪ <span class="mf-sub">عملي: ٠٫٥–٣٪</span></td></tr>
-          <tr><td>المسرّع الكوبالت من الراتنج</td><td class="v">٠٫٥–٢٪ <span class="mf-sub">عند الاستخدام</span></td></tr>
+          <tr><td>المصلد من وزن الراتنج</td><td class="v">١–٢٪ <span class="mf-sub">عملي: ٠٫٥–٣٪</span></td></tr>
+          <tr><td>المسرّع من وزن الراتنج</td><td class="v">٠٫٥–٢٪ <span class="mf-sub">عند الاستخدام</span></td></tr>
           <tr><td>الحشو المعدني من الخلطة</td><td class="v">٠–٢٠٪ <span class="mf-sub">الصب أعلى</span></td></tr>
           <tr><td>حرارة الورشة</td><td class="v">١٥–٣٠°م <span class="mf-sub">الأفضل ٢٠°م</span></td></tr>
           <tr><td>الراتنج مقابل وزن الفايبر (مات)</td><td class="v">١٫٨–٢٫٣ ضعف <span class="mf-sub">٣٠–٣٥٪ فايبر وزنًا</span></td></tr>
@@ -469,7 +480,7 @@ const state = {
   lam:{shape:"panel", len:200, wid:100, dia:60, hgt:120, thick:0, cap:true, area:2,
        layers:[{type:"CSM", weight:450, count:3}], vf:20},
   prices:{resin:"", mekp:"", filler:"", accel:""},
-  mixes:[], tab:"mix", pendingImage:null, editingImageId:null
+  mixes:[], tab:"mix", pendingImage:null, dept:"", search:{q:"",dept:""}
 };
 
 function num(v){ const n = parseFloat(String(v==null?"":v).replace(",",".")); return isFinite(n)?n:0; }
@@ -488,6 +499,7 @@ function load(){
   const p=read(LS.prices,null); if(p) state.prices=Object.assign(state.prices,p);
   const mx=read(LS.mixes,null); if(Array.isArray(mx)) state.mixes=mx;
   const t=read(LS.tab,null); if(t) state.tab=t;
+  const d=read("mf.dept.v1",""); if(typeof d==="string") state.dept=d;
 }
 function persistMix(){ write(LS.mix,state.mix); write(LS.lam,state.lam); write(LS.prices,state.prices); }
 
@@ -561,7 +573,7 @@ const SOURCES = [
   {n:"Easy Composites — GPX Polyester Laminating Resin TDS",
    t:"مصلد 1–2% بالوزن · زمن هلام 20 دقيقة عند 23°م مع 1% · تشغيل بين 15 و30°م",
    u:"https://media.easycomposites.eu/datasheets/EC-TDS-GPX-Premium-Polyester-Laminating-Resin.pdf"},
-  {n:"United Initiators — NOROX MEKP-9 TDS",
+  {n:"United Initiators — NOROX MEKP-9",
    t:"الجرعة المعتادة 1–3% من وزن الراتنج",
    u:"https://www.compositesworld.com/cdn/cms/uploadedfiles/mekp-9.pdf"},
   {n:"Nivitex — Catalyst Requirements",
@@ -599,7 +611,7 @@ function pricesHTML(kind){
   return `<h2>أسعار المكوّنات</h2>
     <p class="mf-lead">جنيه لكل كيلوجرام. تُحفظ على جهازك، وتُستخدم في حساب الخلطة والتصنيع.</p>
     <div class="mf-prices">
-      ${row("resin","راتنج")}${row("mekp","مصلد MEKP")}${row("filler","حشو")}${row("accel","مسرّع")}
+      ${row("resin","راتنج")}${row("mekp","مصلد")}${row("filler","حشو")}${row("accel","مسرّع")}
     </div>
     <div class="mf-total"><span class="k">إجمالي التكلفة</span><span class="v" id="cost-${kind}">—</span></div>`;
 }
@@ -614,6 +626,12 @@ function saveHTML(kind){
         <div class="mf-inwrap"><input type="text" data-save="name" placeholder="مثال: خزان ٢٠٠٠ لتر" style="direction:rtl;text-align:right;font-size:15px"></div></div>
       <div><label class="mf-label">الرقم</label>
         <div class="mf-inwrap"><input type="text" inputmode="numeric" data-save="number" placeholder="${nextNumber()}"></div></div>
+    </div>
+    <div class="mf-grid2" style="margin-top:11px;grid-template-columns:1fr 1fr">
+      <div><label class="mf-label">القسم</label>
+        <div class="mf-inwrap"><input type="text" data-save="dept" value="${esc(state.dept || "")}" placeholder="البحث والتطوير" style="direction:rtl;text-align:right;font-size:15px"></div></div>
+      <div><label class="mf-label">المنتج أو الطلبية</label>
+        <div class="mf-inwrap"><input type="text" data-save="product" placeholder="خزان ٢٠٠٠ لتر" style="direction:rtl;text-align:right;font-size:15px"></div></div>
     </div>
     <button type="button" class="mf-filebtn" data-role="pick-image">
       ${img ? `<img class="mf-thumb" src="${img}" alt="">` : `<span class="mf-thumb-ph">＋</span>`}
@@ -634,8 +652,8 @@ function renderMix(){
   const c = computeMix(state.mix);
   const rows = [
     ["راتنج بوليستر","#c98a2c",c.resin,`${fmt(c.resinPct,1)}% من الخلطة`],
-    ["مصلد MEKP","#e0653f",c.mekp,`${fmt(num(state.mix.mekp),2)}% من الراتنج`],
-    ["مسرّع كوبالت","#3fa08a",c.accel,`${fmt(num(state.mix.accel),2)}% من الراتنج`],
+    ["المصلد","#e0653f",c.mekp,`${fmt(num(state.mix.mekp),2)}% من الراتنج`],
+    ["المسرّع","#3fa08a",c.accel,`${fmt(num(state.mix.accel),2)}% من الراتنج`],
     ["حشو معدني","#9aa7b6",c.filler,`${fmt(c.fillerPct,1)}% من الخلطة`]
   ];
   $("#mix-weights").innerHTML = rows.map(r=>`<tr>
@@ -705,8 +723,8 @@ function renderDims(){
 function renderLayers(){
   $("#lam-layers").innerHTML = state.lam.layers.map((ly,i)=>`<div class="mf-layer">
       <select data-layer="${i}" data-f="type">
-        <option value="CSM" ${ly.type==="CSM"?"selected":""}>مات CSM</option>
-        <option value="WR" ${ly.type==="WR"?"selected":""}>روڤينج WR</option>
+        <option value="CSM" ${ly.type==="CSM"?"selected":""}>شعر زجاجي (مات)</option>
+        <option value="WR" ${ly.type==="WR"?"selected":""}>نسيج زجاجي (روڤينج)</option>
       </select>
       <input type="number" inputmode="decimal" min="0" step="50" data-layer="${i}" data-f="weight" value="${ly.weight}">
       <input type="number" inputmode="numeric" min="0" step="1" data-layer="${i}" data-f="count" value="${ly.count}">
@@ -716,7 +734,7 @@ function renderLayers(){
 function renderLam(){
   const L = computeLam(state.lam, state.mix);
   $("#lam-lead").textContent = L.A>0
-    ? `مساحة ${fmt(L.A,2)} م² · ${fmt(L.areal,0)} جم/م² فايبر · Vf ${fmt(L.vf*100,0)}%`
+    ? `مساحة ${fmt(L.A,2)} م² · ${fmt(L.areal,0)} جم/م² فايبر · نسبة الفايبر ${fmt(L.vf*100,0)}٪`
     : "أدخل الأبعاد لحساب الكميات.";
 
   const need = num(state.lam.thick);
@@ -726,8 +744,8 @@ function renderLam(){
     ["السُمك الكلي", fmt(L.tmm,2)+" مم", need>0?"المطلوب "+fmt(need,1)+" مم":"من الطبقات"],
     ["وزن الفايبر", kgFmt(L.fiber)+" كجم", gFmt(L.fiber)+" جم"],
     ["وزن الراتنج", kgFmt(L.resin)+" كجم", share],
-    ["المصلد MEKP", kgFmt(L.mekp)+" كجم", fmt(num(state.mix.mekp),2)+"% من الراتنج"],
-    ["المسرّع كوبالت", kgFmt(L.accel)+" كجم", fmt(num(state.mix.accel),2)+"% من الراتنج"],
+    ["المصلد", kgFmt(L.mekp)+" كجم", fmt(num(state.mix.mekp),2)+"% من الراتنج"],
+    ["المسرّع", kgFmt(L.accel)+" كجم", fmt(num(state.mix.accel),2)+"% من الراتنج"],
     ["الحشو المعدني", kgFmt(L.filler)+" كجم", fmt(num(state.mix.filler),1)+"% من الخلطة"]
   ];
   let html = rows.map(r=>`<tr><td>${r[0]}${r[2]?`<span class="mf-sub">${r[2]}</span>`:""}</td>
@@ -784,13 +802,25 @@ function renderSaved(){
     box.innerHTML = `<p class="mf-empty">لا توجد خلطات محفوظة بعد.<br>احسب خلطة واضغط «حفظ الخلطة».</p>`;
     return;
   }
-  box.innerHTML = state.mixes.map(r=>{
+  const q = (state.search.q||"").trim();
+  const dq = (state.search.dept||"").trim();
+  const list = state.mixes.filter(r=>{
+    const hay = [r.name, r.number, r.product||"", r.dept||""].join(" ");
+    return (!q || hay.indexOf(q) >= 0) && (!dq || (r.dept||"").indexOf(dq) >= 0);
+  });
+  if(!list.length){
+    box.innerHTML = `<p class="mf-empty">لا توجد خلطة مطابقة للبحث.</p>`;
+    return;
+  }
+  box.innerHTML = list.map(r=>{
     const c = computeMix(r.mix);
     const gel = c.gel ? fmt(c.gel.min,0)+"–"+fmt(c.gel.max,0)+" دقيقة" : "—";
     const lamTxt = r.lam ? fmt(computeLam(r.lam, r.mix).A,2)+" م²" : "—";
     return `<div class="mf-item">
       <div class="mf-item-top">
-        <div><h3>${esc(r.name)}</h3><div class="mf-no">خلطة رقم ${ar(esc(r.number))}</div></div>
+        <div><h3>${esc(r.name)}</h3>
+          <div class="mf-no">خلطة رقم ${ar(esc(r.number))}${r.dept?` · ${esc(r.dept)}`:""}</div>
+          ${r.product?`<div class="mf-meta" style="margin-top:3px">${esc(r.product)}</div>`:""}</div>
         <div class="mf-meta">${dateStr(r.ts)}</div>
       </div>
       <div class="mf-item-body">
@@ -805,6 +835,7 @@ function renderSaved(){
       <div class="mf-item-act">
         <button class="primary" data-open="${r.id}">فتح</button>
         <button data-attach="${r.id}">${r.image?"تغيير الصورة":"إرفاق صورة"}</button>
+        <button data-print="${r.id}">طباعة</button>
         <button class="danger" data-del="${r.id}">${pendingDelete===r.id?"تأكيد":"حذف"}</button>
       </div>
     </div>`;
@@ -812,6 +843,26 @@ function renderSaved(){
 }
 let pendingDelete = null;
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+
+function printMix(id){
+  const r = state.mixes.find(x=>x.id===id); if(!r) return;
+  const c = computeMix(r.mix);
+  const rows = [["الراتنج", c.resin], ["المصلد", c.mekp], ["المسرّع", c.accel], ["الحشو", c.filler]];
+  const gel = c.gel ? fmt(c.gel.min,0)+" إلى "+fmt(c.gel.max,0)+" دقيقة" : "—";
+  const sheet = document.getElementById("print-sheet") || document.createElement("div");
+  sheet.id = "print-sheet";
+  sheet.innerHTML = `<h2>خلطة رقم ${ar(r.number)} · ${esc(r.name)}</h2>
+    <p>${r.dept?esc(r.dept)+" · ":""}${r.product?esc(r.product)+" · ":""}${dateStr(r.ts)}</p>
+    <table><tr><th>المكوّن</th><th>النسبة</th><th>الوزن</th></tr>
+    ${rows.map(x=>`<tr><td>${x[0]}</td><td></td><td>${kgFmt(x[1])} كجم (${gFmt(x[1])} جم)</td></tr>`).join("")}
+    <tr><td><b>الإجمالي</b></td><td></td><td><b>${kgFmt(c.total)} كجم</b></td></tr></table>
+    <p>حجم الخلطة: ${kgFmt(num(r.mix.batch))} كجم · حرارة الورشة: ${fmt(num(r.mix.temp),0)} درجة · زمن الهلام التقديري: ${gel}</p>
+    <p>إعداد: محمد صبحى الفرماوي</p>`;
+  if(!sheet.parentNode) document.body.appendChild(sheet);
+  document.body.classList.add("printing");
+  window.print();
+  setTimeout(()=>document.body.classList.remove("printing"), 500);
+}
 
 function renderSources(){
   $("#std-sources").innerHTML = SOURCES.map(s=>`<div class="mf-src">
@@ -874,12 +925,16 @@ function shrink(file, cb){
 function doSave(card){
   const nameEl = card.querySelector('[data-save="name"]');
   const numEl = card.querySelector('[data-save="number"]');
+  const deptEl = card.querySelector('[data-save="dept"]');
+  const prodEl = card.querySelector('[data-save="product"]');
   const name = (nameEl.value||"").trim();
   if(!name){ toast("اكتب اسم الخلطة أولًا"); nameEl.focus(); return; }
   const rec = {
     id: "m"+Date.now(),
     number: (numEl.value||"").trim() || nextNumber(),
     name,
+    dept: (deptEl && deptEl.value || "").trim(),
+    product: (prodEl && prodEl.value || "").trim(),
     mix: JSON.parse(JSON.stringify(state.mix)),
     lam: JSON.parse(JSON.stringify(state.lam)),
     image: state.pendingImage || null,
@@ -892,6 +947,7 @@ function doSave(card){
     return;
   }
   state.pendingImage = null;
+  state.dept = rec.dept; write("mf.dept.v1", state.dept);
   renderCards(); renderSaved();
   toast("تم حفظ «"+name+"»");
 }
@@ -1011,6 +1067,8 @@ document.addEventListener("click", e=>{
   if(nav){ setTab(nav.dataset.tab); return; }
   const op = t.closest("[data-open]");
   if(op){ openMix(op.dataset.open); return; }
+  const pr = t.closest("[data-print]");
+  if(pr){ printMix(pr.dataset.print); return; }
   const at = t.closest("[data-attach]");
   if(at){ attachTo(at.dataset.attach); return; }
   const dx = t.closest("[data-del]");
@@ -1058,6 +1116,9 @@ function setupInstall(){
   renderCards();
   renderAll();
   setTab(state.tab || "mix", true);
+  const qEl = document.getElementById("saved-q"), dEl = document.getElementById("saved-dept");
+  if(qEl) qEl.addEventListener("input", e=>{ state.search.q = e.target.value; renderSaved(); });
+  if(dEl) dEl.addEventListener("input", e=>{ state.search.dept = e.target.value; renderSaved(); });
   setupInstall();
 
   if("serviceWorker" in navigator && location.protocol==="https:"){
