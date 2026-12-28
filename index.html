@@ -542,20 +542,23 @@ function kgFmt(v){ return fmt(v, v<10?3:2); }
 function gFmt(v){ return fmt(Math.round(v*1000),0); }
 function read(key,fb){ try{ const raw=localStorage.getItem(key); return raw?JSON.parse(raw):fb; }catch(e){ return fb; } }
 function write(key,val){ try{ localStorage.setItem(key,JSON.stringify(val)); return true; }catch(e){ return false; } }
+function migrateLam(l){
+  if(!l || !Array.isArray(l.layers)) return l;
+  l.layers = l.layers.map(x=>{
+    if(!x || x.matId) return x;
+    const preset = x.type==="WR" ? PRESET_MATERIALS[1] : PRESET_MATERIALS[0];
+    return {matId:preset.id, name:preset.name, gsm:num(x.weight)||preset.gsm, price:"", count:x.count};
+  });
+  return l;
+}
 function load(){
   const m=read(LS.mix,null); if(m) state.mix=Object.assign(state.mix,m);
   const l=read(LS.lam,null); if(l) state.lam=Object.assign(state.lam,l);
   const mats=read("mf.materials.v1",null);
   if(Array.isArray(mats) && mats.length) state.materials = mats;
-  if(state.lam.layers && state.lam.layers.some(x=>x && x.type && !x.matId)){
-    state.lam.layers = state.lam.layers.map(x=>{
-      if(!x || x.matId) return x;
-      const preset = x.type==="WR" ? PRESET_MATERIALS[1] : PRESET_MATERIALS[0];
-      return {matId:preset.id, name:preset.name, gsm:num(x.weight)||preset.gsm, price:"", count:x.count};
-    });
-  }
+  state.lam = migrateLam(state.lam);
   const p=read(LS.prices,null); if(p) state.prices=Object.assign(state.prices,p);
-  const mx=read(LS.mixes,null); if(Array.isArray(mx)) state.mixes=mx;
+  const mx=read(LS.mixes,null); if(Array.isArray(mx)) state.mixes=mx.map(r=>{ if(r && r.lam) r.lam=migrateLam(r.lam); return r; });
   const t=read(LS.tab,null); if(t) state.tab=t;
   const d=read("mf.dept.v1",""); if(typeof d==="string") state.dept=d;
 }
@@ -1083,7 +1086,7 @@ function doSave(card){
 function openMix(id){
   const r = state.mixes.find(x=>x.id===id); if(!r) return;
   state.mix = JSON.parse(JSON.stringify(r.mix));
-  if(r.lam) state.lam = JSON.parse(JSON.stringify(r.lam));
+  if(r.lam) state.lam = migrateLam(JSON.parse(JSON.stringify(r.lam)));
   state.pendingImage = null;
   persistMix();
   syncMixInputs(); renderDims(); renderLayers(); renderParts(); renderCards(); renderAll();
