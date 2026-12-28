@@ -1,0 +1,1069 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حاسبة الخلطات والتصنيع</title>
+<meta name="description" content="حاسبة خلطات الراتنج وحساب لامينات الألياف الزجاجية: الأوزان والتكلفة وزمن الهلام.">
+<meta name="theme-color" content="#12233a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="حاسبة الخلطات">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{
+  --bg:#131518; --bg2:#171a1e; --card:#1b1e23; --card2:#20242a;
+  --line:#2a2f37; --line-soft:#23272e; --hair:rgba(255,255,255,.07);
+  --ink:#f1efea; --ink2:#cdc9c2; --muted:#8a9099;
+  --accent:#c9924f; --accent-2:#e0b483; --accent-soft:rgba(201,146,79,.13); --accent-line:rgba(201,146,79,.38);
+  --panel:#0e1013;
+  --radius:18px;
+  --font:"Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",Tahoma,"Geeza Pro",Arial,sans-serif;
+  --font-head:"Noto Kufi Arabic","Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+  --shadow:0 1px 0 rgba(255,255,255,.03) inset, 0 18px 40px -28px rgba(0,0,0,.9);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1200px 600px at 80% -10%, #1c2027 0%, var(--bg) 55%) no-repeat, var(--bg);
+  color:var(--ink); font-family:var(--font); font-size:16px; line-height:1.65;
+  -webkit-text-size-adjust:100%; padding-bottom:calc(88px + env(safe-area-inset-bottom));
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{margin:0;font-family:var(--font-head);line-height:1.4;font-weight:700;letter-spacing:-.2px}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+.num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+
+/* ---------- header ---------- */
+.mf-head{
+  padding:calc(26px + env(safe-area-inset-top)) 20px 26px; position:relative;
+  border-bottom:1px solid var(--hair);
+  background:linear-gradient(180deg,rgba(255,255,255,.028),transparent);
+}
+.mf-head-in{max-width:680px;margin:0 auto;display:flex;gap:16px;align-items:center}
+.mf-mark{
+  flex:0 0 auto;width:52px;height:52px;border-radius:15px;
+  background:linear-gradient(160deg,#2a2118,#1a1510);
+  border:1px solid var(--accent-line);
+  color:var(--accent-2); display:grid;place-items:center;
+  font-family:var(--font-head);font-size:26px;font-weight:700;
+  box-shadow:0 10px 24px -16px rgba(201,146,79,.8), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.mf-kicker{font-size:11.5px;letter-spacing:1.6px;color:var(--accent);font-family:var(--font-head);margin-bottom:3px}
+.mf-head h1{font-size:21px;color:#fff}
+.mf-owner{font-size:12.5px;color:var(--muted);margin-top:3px}
+
+/* ---------- layout ---------- */
+.mf-main{max-width:680px;margin:0 auto;padding:18px 16px 10px}
+.mf-view[hidden]{display:none}
+.mf-card{
+  background:linear-gradient(180deg,rgba(255,255,255,.022),transparent) , var(--card);
+  border:1px solid var(--line); border-radius:var(--radius);
+  padding:18px; margin-bottom:14px; box-shadow:var(--shadow);
+}
+.mf-card > h2{font-size:13.5px;color:var(--ink2);margin-bottom:14px;display:flex;align-items:center;gap:9px;letter-spacing:.1px}
+.mf-card > h2:before{content:"";width:2px;height:13px;border-radius:2px;background:var(--accent);opacity:.85}
+.mf-lead{font-size:12.5px;color:var(--muted);margin:-8px 0 14px;line-height:1.6}
+
+/* ---------- fields ---------- */
+.mf-field{margin-bottom:16px}
+.mf-field:last-child{margin-bottom:0}
+.mf-label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13.5px;font-weight:600;color:var(--ink2);margin-bottom:7px}
+.mf-label .mf-hint-inline{font-weight:400;font-size:11.5px;color:var(--muted)}
+.mf-inwrap{
+  display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:13px;
+  background:#15181c;padding:0 14px;transition:border-color .18s,box-shadow .18s,background .18s;
+}
+.mf-inwrap:focus-within{border-color:var(--accent-line);box-shadow:0 0 0 3px rgba(201,146,79,.1);background:#171b20}
+.mf-inwrap input,.mf-inwrap select{
+  border:0;background:transparent;outline:0;width:100%;padding:13px 0;font-size:17px;font-weight:600;
+  color:#fff;direction:ltr;text-align:right;font-variant-numeric:tabular-nums;
+}
+.mf-inwrap .mf-unit{color:var(--muted);font-size:12px;flex:0 0 auto}
+.mf-hint{font-size:11.5px;color:var(--muted);margin-top:6px;display:flex;gap:7px;align-items:center;flex-wrap:wrap;line-height:1.5}
+.mf-badge{font-size:10.5px;padding:2px 9px;border-radius:999px;background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:600}
+.mf-badge.warn{background:var(--accent);color:#171208;border-color:var(--accent)}
+.mf-badge.info{background:var(--accent-soft);color:var(--accent-2);border-color:var(--accent-line)}
+
+/* chips */
+.mf-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+.mf-chip{
+  border:1px solid var(--line);background:#171a1f;border-radius:11px;padding:8px 15px;font-size:13.5px;
+  color:var(--ink2);cursor:pointer;font-variant-numeric:tabular-nums;transition:.15s;min-width:48px;
+}
+.mf-chip:active{transform:scale(.97)}
+.mf-chip.on{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-2);font-weight:700}
+
+/* segmented */
+.mf-seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#15181c;padding:4px;border-radius:13px;border:1px solid var(--line)}
+.mf-seg button{border:0;background:transparent;padding:10px 4px;border-radius:10px;font-size:12.5px;color:var(--muted);cursor:pointer;transition:.15s}
+.mf-seg button.on{background:var(--card2);color:#fff;font-weight:700;box-shadow:0 1px 0 rgba(255,255,255,.05) inset}
+
+/* ---------- tables ---------- */
+.mf-table{width:100%;border-collapse:collapse;font-size:14px}
+.mf-table th{font-size:10.5px;font-weight:600;color:var(--muted);text-align:right;padding:0 0 10px;border-bottom:1px solid var(--line);letter-spacing:.4px}
+.mf-table td{padding:12px 0;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.mf-table tr:last-child td{border-bottom:0}
+.mf-table td.v{text-align:left;font-variant-numeric:tabular-nums;direction:ltr;white-space:nowrap}
+.mf-table tr.total td{padding-top:14px;font-weight:700;border-top:1px solid var(--line);border-bottom:0}
+.mf-dot{display:none}
+.mf-sub{font-size:11px;color:var(--muted);display:block;margin-top:2px;font-weight:400}
+
+/* ---------- instrument panel ---------- */
+.mf-hero{
+  background:var(--panel); border:1px solid rgba(201,146,79,.22); border-radius:var(--radius);
+  position:relative; overflow:hidden; box-shadow:0 24px 60px -34px #000, inset 0 1px 0 rgba(255,255,255,.04);
+  transition:box-shadow .35s ease;
+}
+.mf-hero:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(201,146,79,.5),transparent)}
+.mf-hero:after{content:"";position:absolute;inset:-40% -10% auto;height:120px;background:radial-gradient(closest-side,rgba(201,146,79,.13),transparent 70%);pointer-events:none}
+.mf-hero > h2{color:var(--accent);font-size:12px;letter-spacing:1.2px;font-family:var(--font-head)}
+.mf-hero > h2:before{display:none}
+.mf-hero .mf-lead{color:var(--muted)}
+.mf-hero .mf-table th{color:#6f767f;border-bottom-color:var(--hair)}
+.mf-hero .mf-table td{border-bottom-color:var(--hair);color:#fff}
+.mf-hero .mf-table td.v{font-size:19px;font-weight:700;letter-spacing:-.3px;color:#fff;font-family:var(--font-head)}
+.mf-hero .mf-table tr.total td{border-top-color:rgba(201,146,79,.28)}
+.mf-hero .mf-table tr.total td.v{font-size:23px;color:var(--accent-2)}
+.mf-hero .mf-table td:first-child{font-size:13.5px;color:var(--ink2)}
+.mf-hero .mf-sub{color:#767d86;font-size:10.5px}
+.mf-hero.updating{box-shadow:0 0 0 1px rgba(201,146,79,.45), 0 0 34px -10px rgba(201,146,79,.45)}
+
+/* ---------- gel ---------- */
+.mf-gel{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.mf-gel b{font-size:40px;font-family:var(--font-head);letter-spacing:-1px;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;color:#fff;line-height:1.1}
+.mf-gel span{font-size:13px;color:var(--muted)}
+.mf-gel-bar{height:3px;border-radius:99px;background:linear-gradient(90deg,rgba(201,146,79,.85),rgba(201,146,79,.22),rgba(201,146,79,.85));margin:18px 0 8px;position:relative}
+.mf-gel-pin{position:absolute;top:-5px;width:2px;height:13px;border-radius:2px;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.5)}
+.mf-gel-scale{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* ---------- cost ---------- */
+.mf-prices{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.mf-prices .mf-inwrap input{font-size:15px;padding:10px 0}
+.mf-prices .mf-label{font-size:12px;font-weight:500;color:var(--muted);margin-bottom:5px}
+.mf-total{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.mf-total .k{font-size:12px;color:var(--muted)}
+.mf-total .v{font-size:25px;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr;color:var(--accent-2);font-family:var(--font-head)}
+.mf-total .v small{font-size:11px;font-weight:400;color:var(--muted);margin-inline-start:4px;font-family:var(--font)}
+
+/* ---------- layers ---------- */
+.mf-layer{display:grid;grid-template-columns:1fr 92px 58px 34px;gap:7px;align-items:center;margin-bottom:8px}
+.mf-layer select,.mf-layer input{border:1px solid var(--line);border-radius:11px;background:#15181c;padding:11px 8px;font-size:14px;width:100%;direction:ltr;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.mf-layer select{direction:rtl;text-align:right;padding-inline-start:10px;color:var(--ink2)}
+.mf-layer .mf-del{border:1px solid var(--line);background:#15181c;border-radius:11px;height:42px;color:var(--muted);cursor:pointer;font-size:16px;line-height:1}
+.mf-add{border:1px dashed var(--line);background:transparent;border-radius:12px;padding:11px;width:100%;cursor:pointer;color:var(--accent);font-size:13px}
+.mf-layer-head{display:grid;grid-template-columns:1fr 92px 58px 34px;gap:7px;font-size:10.5px;color:var(--muted);margin-bottom:7px;text-align:center}
+.mf-layer-head span:first-child{text-align:right}
+
+/* ---------- save ---------- */
+.mf-grid2{display:grid;grid-template-columns:1.35fr .8fr;gap:11px}
+.mf-file{display:none}
+.mf-filebtn{display:flex;align-items:center;gap:11px;border:1px dashed var(--line);border-radius:13px;padding:11px;background:#15181c;cursor:pointer;font-size:12.5px;color:var(--ink2);margin-top:12px;width:100%;text-align:right}
+.mf-filebtn .mf-thumb{width:46px;height:46px;border-radius:10px;object-fit:cover;background:#242830;flex:0 0 auto}
+.mf-filebtn .mf-thumb-ph{width:46px;height:46px;border-radius:10px;background:#22262c;display:grid;place-items:center;color:var(--accent);font-size:19px;flex:0 0 auto}
+.mf-btn{width:100%;border:0;border-radius:13px;padding:15px;background:linear-gradient(180deg,#d9a45f,#b47c3c);color:#1a1206;font-size:14.5px;font-weight:700;cursor:pointer;margin-top:14px;font-family:var(--font-head);letter-spacing:.2px;box-shadow:0 10px 24px -14px rgba(201,146,79,.9)}
+.mf-btn:active{transform:translateY(1px)}
+.mf-btn.ghost{background:transparent;color:var(--ink2);border:1px solid var(--line);font-weight:500;box-shadow:none}
+.mf-btn.small{padding:10px 14px;font-size:12.5px;width:auto;margin:0}
+.mf-note{font-size:12px;color:var(--accent-2);background:var(--accent-soft);border-radius:12px;padding:11px 13px;margin-top:14px;border:1px solid var(--accent-line);line-height:1.65}
+.mf-note strong{font-weight:700;color:#fff}
+.mf-empty{text-align:center;color:var(--muted);font-size:13px;padding:30px 10px;line-height:1.9}
+
+/* ---------- saved list ---------- */
+.mf-item{border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:11px;background:#171a1f}
+.mf-item-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.mf-item h3{font-size:15px;color:#fff}
+.mf-item .mf-no{font-size:10.5px;color:var(--accent);font-weight:700;letter-spacing:.5px;margin-top:2px}
+.mf-item .mf-meta{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mf-item-body{display:flex;gap:12px;margin-top:11px;align-items:flex-start}
+.mf-item-img{width:76px;height:76px;border-radius:11px;object-fit:cover;border:1px solid var(--line);flex:0 0 auto}
+.mf-item-kv{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:12px;flex:1;min-width:0}
+.mf-item-kv span{color:var(--muted)}
+.mf-item-kv b{font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.mf-item-act{display:flex;gap:8px;margin-top:13px}
+.mf-item-act button{flex:1;border:1px solid var(--line);background:#1d2126;border-radius:11px;padding:10px;font-size:12.5px;cursor:pointer;color:var(--ink2)}
+.mf-item-act button.primary{background:var(--accent-soft);color:var(--accent-2);border-color:var(--accent-line);font-weight:700}
+.mf-item-act button.danger{color:var(--muted);flex:0 0 auto;padding-inline:14px;background:transparent}
+
+/* ---------- standards ---------- */
+.mf-src{font-size:12.5px;border-bottom:1px solid var(--line-soft);padding:12px 0}
+.mf-src:last-child{border-bottom:0}
+.mf-src b{display:block;font-size:12.5px;font-weight:700;color:var(--ink2)}
+.mf-src span{color:var(--muted);font-size:11.5px}
+.mf-src a{color:var(--accent);font-size:10.5px;word-break:break-all;text-decoration:none;border-bottom:1px dotted rgba(201,146,79,.4);direction:ltr;display:inline-block}
+.mf-kv{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:13px;margin:0}
+.mf-kv dt{color:var(--muted);white-space:nowrap}
+.mf-kv dd{margin:0;font-variant-numeric:tabular-nums;color:var(--ink2)}
+
+/* ---------- install + nav ---------- */
+.mf-install{display:none}
+.mf-install.show{display:block}
+.mf-install ol{margin:10px 0 0;padding-inline-start:20px;font-size:12.5px;color:var(--ink2);line-height:1.9}
+.mf-nav{position:fixed;inset-inline:0;bottom:0;z-index:30;background:rgba(15,17,20,.92);backdrop-filter:blur(16px);border-top:1px solid var(--hair);padding:7px 6px calc(7px + env(safe-area-inset-bottom))}
+.mf-nav-in{display:grid;grid-template-columns:repeat(4,1fr);max-width:680px;margin:0 auto}
+.mf-nav button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 2px;color:#6f7681;font-size:10.5px;cursor:pointer;border-radius:12px;font-family:var(--font-head);transition:color .15s}
+.mf-nav button.on{color:var(--accent-2)}
+.mf-nav button.on svg{stroke:var(--accent)}
+.mf-nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke .15s}
+.mf-foot{text-align:center;font-size:10.5px;color:#5f666f;padding:10px 0 6px;letter-spacing:.3px}
+
+@media (min-width:700px){
+  .mf-head{padding-top:34px;padding-bottom:32px}
+  .mf-head h1{font-size:26px}
+  .mf-main{padding:24px 18px;max-width:760px}
+  .mf-card{padding:22px;margin-bottom:16px}
+  .mf-prices{grid-template-columns:repeat(4,1fr)}
+  .mf-layer{grid-template-columns:1fr 120px 70px 38px}
+  .mf-layer-head{grid-template-columns:1fr 120px 70px 38px}
+  .mf-hero .mf-table td.v{font-size:21px}
+  .mf-gel b{font-size:46px}
+}
+@media print{
+  .mf-nav,.mf-install{display:none!important}
+  body{background:#fff;color:#000;padding:0}
+  .mf-card,.mf-hero{box-shadow:none;border-color:#ccc}
+}
+</style>
+</head>
+<body>
+<header class="mf-head">
+  <div class="mf-head-in">
+    <div class="mf-mark" aria-hidden="true">م</div>
+    <div>
+      <p class="mf-kicker">حاسبة الخلطات والتصنيع</p>
+      <h1>محمد صبحى الفرماوي</h1>
+      <p class="mf-owner">راتنج بوليستر وألياف زجاجية · قسم البحث والتطوير</p>
+    </div>
+  </div>
+</header>
+
+<main class="mf-main">
+
+  <!-- ================= الخلطة ================= -->
+  <section class="mf-view" id="view-mix">
+    <div class="mf-card">
+      <h2>حجم الخلطة</h2>
+      <div class="mf-field">
+        <label class="mf-label" for="mix-batch">إجمالي الخلطة <span class="mf-hint-inline">وزن كل المكوّنات معًا</span></label>
+        <div class="mf-inwrap">
+          <input id="mix-batch" type="number" inputmode="decimal" min="0.1" step="0.5" value="10">
+          <span class="mf-unit">كجم</span>
+        </div>
+        <div class="mf-chips" id="mix-batch-chips">
+          <button class="mf-chip" data-batch="1">1</button>
+          <button class="mf-chip" data-batch="5">5</button>
+          <button class="mf-chip on" data-batch="10">10</button>
+          <button class="mf-chip" data-batch="25">25</button>
+          <button class="mf-chip" data-batch="50">50</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mf-card">
+      <h2>النسب</h2>
+      <div class="mf-field">
+        <label class="mf-label" for="mix-filler">الحشو المعدني <span class="mf-hint-inline">كربونات كالسيوم أو تلك</span></label>
+        <div class="mf-inwrap">
+          <input id="mix-filler" type="number" inputmode="decimal" min="0" max="60" step="1" value="20">
+          <span class="mf-unit">%</span>
+        </div>
+        <p class="mf-hint">من إجمالي الخلطة · المعتاد <span class="num">٠–٢٠٪</span> في التصفيح، والصب أعلى <span id="mix-filler-badge"></span></p>
+      </div>
+      <div class="mf-field">
+        <label class="mf-label" for="mix-mekp">المصلد (MEKP) <span class="mf-hint-inline">من وزن الراتنج</span></label>
+        <div class="mf-inwrap">
+          <input id="mix-mekp" type="number" inputmode="decimal" min="0.1" max="6" step="0.1" value="1.5">
+          <span class="mf-unit">%</span>
+        </div>
+        <p class="mf-hint">المعتاد <span class="num">١–٢٪</span> · المدى العملي <span class="num">٠٫٥–٣٪</span> <span id="mix-mekp-badge"></span></p>
+      </div>
+      <div class="mf-field">
+        <label class="mf-label" for="mix-accel">المسرّع (كوبالت) <span class="mf-hint-inline">من وزن الراتنج</span></label>
+        <div class="mf-inwrap">
+          <input id="mix-accel" type="number" inputmode="decimal" min="0" max="3" step="0.1" value="0">
+          <span class="mf-unit">%</span>
+        </div>
+        <p class="mf-hint">اتركه <span class="num">٠</span> لو الراتنج مسرَّع مسبقًا · عند الاستخدام <span class="num">٠٫٥–٢٪</span> <span id="mix-accel-badge"></span></p>
+      </div>
+      <div class="mf-field">
+        <label class="mf-label" for="mix-temp">درجة حرارة الورشة</label>
+        <div class="mf-inwrap">
+          <input id="mix-temp" type="number" inputmode="decimal" min="5" max="50" step="1" value="30">
+          <span class="mf-unit">°م</span>
+        </div>
+        <p class="mf-hint">المدى المناسب <span class="num">١٥–٣٠°م</span> · أقل من <span class="num">١٥°م</span> يعرّض الطبقة لنقص التصلب <span id="mix-temp-badge"></span></p>
+      </div>
+    </div>
+
+    <div class="mf-card mf-hero">
+      <h2>الوزن المطلوب</h2>
+      <p class="mf-lead">كل رقم بالكيلوجرام والجرام، جاهز للميزان.</p>
+      <table class="mf-table">
+        <thead><tr><th>المكوّن</th><th style="text-align:left">الوزن</th></tr></thead>
+        <tbody id="mix-weights"></tbody>
+      </table>
+      <p class="mf-note" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#dbe6f2">
+        المرجع النهائي هو نشرة بيانات المورّد (TDS) للراتنج المستخدم عندك، والنسب هنا إرشادية.
+      </p>
+    </div>
+
+    <div class="mf-card">
+      <h2>زمن الهلام التقديري</h2>
+      <div class="mf-gel"><b id="mix-gel">—</b><span>دقيقة</span></div>
+      <div class="mf-gel-bar"><i class="mf-gel-pin" id="mix-gel-pin" style="inset-inline-start:50%"></i></div>
+      <div class="mf-gel-scale"><span>سريع</span><span>متوسط</span><span>بطيء</span></div>
+      <p class="mf-hint" id="mix-gel-note" style="margin-top:12px"></p>
+    </div>
+
+    <div class="mf-card" data-role="prices"></div>
+    <div class="mf-card" data-role="save"></div>
+    <div class="mf-card mf-install" id="install-card">
+      <h2>ثبّت التطبيق على الموبايل</h2>
+      <p class="mf-lead">يفتح كتطبيق من الشاشة الرئيسية، ويشتغل بدون إنترنت بعد أول فتحة.</p>
+      <ol id="install-steps"></ol>
+      <button class="mf-btn ghost small" id="install-hide" style="margin-top:10px">تم، إخفاء</button>
+    </div>
+  </section>
+
+  <!-- ================= التصنيع ================= -->
+  <section class="mf-view" id="view-lam" hidden>
+    <div class="mf-card">
+      <h2>الشكل والأبعاد</h2>
+      <div class="mf-seg" id="lam-shape">
+        <button data-shape="panel" class="on">لوح</button>
+        <button data-shape="pipe">ماسورة</button>
+        <button data-shape="tank">خزان</button>
+        <button data-shape="manual">مساحة</button>
+      </div>
+      <div id="lam-dims" style="margin-top:14px"></div>
+    </div>
+
+    <div class="mf-card">
+      <h2>طبقات الفايبر</h2>
+      <div class="mf-layer-head"><span>النوع</span><span>الوزن جم/م²</span><span>العدد</span><span></span></div>
+      <div id="lam-layers"></div>
+      <button class="mf-add" id="lam-add">+ إضافة طبقة</button>
+      <div class="mf-field" style="margin-top:16px">
+        <label class="mf-label" for="lam-vf">نسبة الفايبر الحجمية (Vf)</label>
+        <div class="mf-inwrap">
+          <input id="lam-vf" type="number" inputmode="decimal" min="5" max="70" step="1" value="20">
+          <span class="mf-unit">%</span>
+        </div>
+        <p class="mf-hint">مات يدوي <span class="num">١٥–٢٢٪</span> · مات وروڤينج <span class="num">٢٥–٣٢٪</span> · تفريغ <span class="num">٤٥–٥٥٪</span> <span id="lam-vf-badge"></span></p>
+      </div>
+    </div>
+
+    <div class="mf-card mf-hero">
+      <h2>ناتج التصنيع</h2>
+      <p class="mf-lead" id="lam-lead"></p>
+      <table class="mf-table">
+        <thead><tr><th>البند</th><th style="text-align:left">القيمة</th></tr></thead>
+        <tbody id="lam-results"></tbody>
+      </table>
+    </div>
+
+    <div class="mf-card">
+      <h2>ملاحظات التصنيع</h2>
+      <div id="lam-notes"></div>
+    </div>
+
+    <div class="mf-card" data-role="prices"></div>
+    <div class="mf-card" data-role="save"></div>
+  </section>
+
+  <!-- ================= المحفوظات ================= -->
+  <section class="mf-view" id="view-saved" hidden>
+    <div class="mf-card">
+      <h2>الخلطات المحفوظة</h2>
+      <p class="mf-lead">محفوظة على هذا الجهاز فقط، بدون حساب ولا إنترنت.</p>
+      <div id="saved-list"></div>
+    </div>
+    <div class="mf-card">
+      <h2>نسخة احتياطية</h2>
+      <p class="mf-lead">نزّل ملف الخلطات لتحتفظ به، أو استرجعه على جهاز آخر.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="mf-btn ghost small" id="backup-export">تنزيل نسخة</button>
+        <button class="mf-btn ghost small" id="backup-import">استرجاع من ملف</button>
+        <input type="file" id="backup-file" accept="application/json,.json" class="mf-file">
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= المعايير ================= -->
+  <section class="mf-view" id="view-std" hidden>
+    <div class="mf-card">
+      <h2>النسب المرجعية</h2>
+      <p class="mf-lead">المدى المتعارف عليه في مصادر الصناعة، وكلها قابلة للتعديل في الحاسبة.</p>
+      <table class="mf-table">
+        <thead><tr><th>البند</th><th style="text-align:left">المدى</th></tr></thead>
+        <tbody>
+          <tr><td>المصلد MEKP من الراتنج</td><td class="v">١–٢٪ <span class="mf-sub">عملي: ٠٫٥–٣٪</span></td></tr>
+          <tr><td>المسرّع الكوبالت من الراتنج</td><td class="v">٠٫٥–٢٪ <span class="mf-sub">عند الاستخدام</span></td></tr>
+          <tr><td>الحشو المعدني من الخلطة</td><td class="v">٠–٢٠٪ <span class="mf-sub">الصب أعلى</span></td></tr>
+          <tr><td>حرارة الورشة</td><td class="v">١٥–٣٠°م <span class="mf-sub">الأفضل ٢٠°م</span></td></tr>
+          <tr><td>الراتنج مقابل وزن الفايبر (مات)</td><td class="v">١٫٨–٢٫٣ ضعف <span class="mf-sub">٣٠–٣٥٪ فايبر وزنًا</span></td></tr>
+          <tr><td>الراتنج مقابل وزن الفايبر (روڤينج)</td><td class="v">١–١٫٢٥ ضعف <span class="mf-sub">٤٥–٥٠٪ فايبر وزنًا</span></td></tr>
+        </tbody>
+      </table>
+      <p class="mf-note"><strong>القاعدة:</strong> نشرة بيانات المورّد للراتنج المستخدم هي المرجع عند أي اختلاف.</p>
+    </div>
+    <div class="mf-card">
+      <h2>كيف يُحسب زمن الهلام</h2>
+      <p class="mf-lead">تقدير من منحنيات الموردين المنشورة، وليس قياسًا لراتنجك.</p>
+      <dl class="mf-kv">
+        <dt>الأساس</dt><dd>١٪ مصلد عند ٢٥°م = ٢٠ إلى ٤٠ دقيقة</dd>
+        <dt>المصلد</dt><dd>الزمن يتناسب عكسيًا مع نسبته</dd>
+        <dt>الحرارة</dt><dd>كل +١٠°م تنصّف الزمن تقريبًا</dd>
+        <dt>المسرّع</dt><dd>يقلّل الزمن بقوة عند إضافته</dd>
+        <dt>الحشو</dt><dd>يطيل الزمن قليلًا، ويقلّل الحرارة</dd>
+      </dl>
+      <p class="mf-hint" style="margin-top:12px">الكمية الكبيرة في إناء واحد تُسرّع الهلام وتحتاج تقسيم الشغل.</p>
+    </div>
+    <div class="mf-card">
+      <h2>سلامة</h2>
+      <p class="mf-lead">لا تُخلط المصلد والمسرّع معًا مباشرة أبدًا، تفاعل عنيف. أضف المسرّع للراتنج واخلطه جيدًا، ثم أضف المصلد.</p>
+      <p class="mf-hint">اخلط في مكان جيد التهوية، وابتعد عن أي كمية خلطة تزيد عن حاجة الشغل قبل أن تتجمد.</p>
+    </div>
+    <div class="mf-card">
+      <h2>المصادر</h2>
+      <div id="std-sources"></div>
+    </div>
+  </section>
+
+  <p class="mf-foot">إعداد: محمد صبحى الفرماوي · قسم البحث والتطوير</p>
+</main>
+
+<nav class="mf-nav"><div class="mf-nav-in" id="nav">
+  <button data-tab="mix" class="on">
+    <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h3M13 11h3M8 15h3M13 15h3"/></svg>
+    <span>الخلطة</span>
+  </button>
+  <button data-tab="lam">
+    <svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/></svg>
+    <span>التصنيع</span>
+  </button>
+  <button data-tab="saved">
+    <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 3v5h6"/><path d="M9 13h7M9 17h5"/></svg>
+    <span>المحفوظات</span>
+  </button>
+  <button data-tab="std">
+    <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v15H6.5A2.5 2.5 0 004 20.5z"/><path d="M4 5.5v15"/><path d="M8 8h8M8 12h6"/></svg>
+    <span>المعايير</span>
+  </button>
+  </div>
+</nav>
+
+<script>
+"use strict";
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>Array.prototype.slice.call(r.querySelectorAll(s));
+const DENS = {glass:2.54, resin:1.15, filler:2.70};
+const LS = {mixes:"mf.mixes.v1", prices:"mf.prices.v1", mix:"mf.mix.v1", lam:"mf.lam.v1", hint:"mf.hint.v1", tab:"mf.tab.v1"};
+
+const state = {
+  mix:{batch:10, filler:25, mekp:1.5, accel:0, temp:30},
+  lam:{shape:"panel", len:200, wid:100, dia:60, hgt:120, thick:0, cap:true, area:2,
+       layers:[{type:"CSM", weight:450, count:3}], vf:20},
+  prices:{resin:"", mekp:"", filler:"", accel:""},
+  mixes:[], tab:"mix", pendingImage:null, editingImageId:null
+};
+
+function num(v){ const n = parseFloat(String(v==null?"":v).replace(",",".")); return isFinite(n)?n:0; }
+function clamp(v,a,b){ return Math.min(b,Math.max(a,v)); }
+const ARD = "٠١٢٣٤٥٦٧٨٩";
+function ar(str){ return String(str).replace(/[0-9]/g, d=>ARD[+d]).replace(/\./g,"٫").replace(/,/g,"٬"); }
+function fmt(v,d){ if(!isFinite(v)) return "—"; return ar(v.toLocaleString("en-US",{maximumFractionDigits:d,minimumFractionDigits:0,useGrouping:false})); }
+function flash(el){ if(!el) return; el.classList.add("updating"); clearTimeout(el.__t); el.__t=setTimeout(()=>el.classList.remove("updating"),520); }
+function kgFmt(v){ return fmt(v, v<10?3:2); }
+function gFmt(v){ return fmt(Math.round(v*1000),0); }
+function read(key,fb){ try{ const raw=localStorage.getItem(key); return raw?JSON.parse(raw):fb; }catch(e){ return fb; } }
+function write(key,val){ try{ localStorage.setItem(key,JSON.stringify(val)); return true; }catch(e){ return false; } }
+function load(){
+  const m=read(LS.mix,null); if(m) state.mix=Object.assign(state.mix,m);
+  const l=read(LS.lam,null); if(l) state.lam=Object.assign(state.lam,l);
+  const p=read(LS.prices,null); if(p) state.prices=Object.assign(state.prices,p);
+  const mx=read(LS.mixes,null); if(Array.isArray(mx)) state.mixes=mx;
+  const t=read(LS.tab,null); if(t) state.tab=t;
+}
+function persistMix(){ write(LS.mix,state.mix); write(LS.lam,state.lam); write(LS.prices,state.prices); }
+
+/* ---------- حساب الخلطة ---------- */
+function computeMix(m){
+  const B = num(m.batch);
+  const f = clamp(num(m.filler),0,90)/100;
+  const mk = num(m.mekp)/100;
+  const ac = num(m.accel)/100;
+  const resin = B>0 ? B*(1-f)/(1+mk+ac) : 0;
+  const mekp = resin*mk;
+  const accel = resin*ac;
+  const filler = B*f;
+  const total = resin+mekp+accel+filler;
+  const gel = gelTime(num(m.mekp), num(m.temp), num(m.accel));
+  return {B, resin, mekp, accel, filler, total, gel,
+          resinPct: total>0 ? resin/total*100 : 0,
+          mekpPctOfTotal: total>0 ? mekp/total*100 : 0,
+          accelPctOfTotal: total>0 ? accel/total*100 : 0,
+          fillerPct: f*100};
+}
+
+/* زمن الهلام: أساس 1% مصلد عند 25°م = 20–40 دقيقة، تنصيف لكل +10°م، عكسي مع المصلد،
+   والمسرّع من جدول Pergan (0.2% / 0.5% / 1.0% كوبالت = 40 / 15 / 7 دقيقة). */
+function gelTime(mekp, temp, accel){
+  if(!(mekp>0)) return null;
+  const tScale = Math.pow(2,(25-temp)/10);
+  const af = accel>0 ? clamp(Math.pow(accel/0.5,-1.08),0.25,4) : 1;
+  const base = (1/mekp)*tScale*af;
+  return {min:20*base, max:40*base};
+}
+
+/* ---------- حساب التصنيع ---------- */
+function lamArea(l){
+  const L=num(l.len)/100, W=num(l.wid)/100, D=num(l.dia)/100, H=num(l.hgt)/100;
+  if(l.shape==="panel") return Math.max(0,L*W);
+  if(l.shape==="pipe") return Math.max(0,Math.PI*D*L);
+  if(l.shape==="tank"){
+    const side=Math.PI*D*H, bottom=Math.PI*D*D/4;
+    return Math.max(0, side+bottom+(l.cap?bottom:0));
+  }
+  return Math.max(0,num(l.area));
+}
+function computeLam(l, m){
+  const A = lamArea(l);
+  const vf = clamp(num(l.vf)/100,0.05,0.7);
+  const areal = (l.layers||[]).reduce((s,x)=> s + num(x.weight)*num(x.count), 0);
+  const fiber = areal*A/1000;
+  const tmm = areal>0 ? areal/(DENS.glass*1e6*vf)*1000 : 0;
+  const vol = A*tmm/1000;
+  const mV = vol*(1-vf);
+  const f = clamp(num(m.filler),0,90)/100;
+  const rhoPaste = 1/(f/DENS.filler + (1-f)/DENS.resin);
+  const paste = mV*rhoPaste*1000;
+  const resin = paste*(1-f), filler = paste*f;
+  const mekp = resin*num(m.mekp)/100, accel = resin*num(m.accel)/100;
+  const total = fiber+resin+filler+mekp+accel;
+  return {A, vf, areal, fiber, tmm, vol, paste, resin, filler, mekp, accel, total,
+          glassPct: total>0? fiber/total*100 : 0,
+          rg: fiber>0? resin/fiber : 0,
+          parts:{resin, mekp, filler, accel}};
+}
+function costOf(parts, p){
+  const P = k => num(p[k]);
+  const total = parts.resin*P("resin") + parts.mekp*P("mekp") + parts.filler*P("filler") + parts.accel*P("accel");
+  const any = ["resin","mekp","filler","accel"].some(k => String(p[k]==null?"":p[k]).trim()!=="");
+  return {total, any};
+}
+
+const SOURCES = [
+  {n:"Easy Composites — GPX Polyester Laminating Resin TDS",
+   t:"مصلد 1–2% بالوزن · زمن هلام 20 دقيقة عند 23°م مع 1% · تشغيل بين 15 و30°م",
+   u:"https://media.easycomposites.eu/datasheets/EC-TDS-GPX-Premium-Polyester-Laminating-Resin.pdf"},
+  {n:"United Initiators — NOROX MEKP-9 TDS",
+   t:"الجرعة المعتادة 1–3% من وزن الراتنج",
+   u:"https://www.compositesworld.com/cdn/cms/uploadedfiles/mekp-9.pdf"},
+  {n:"Nivitex — Catalyst Requirements",
+   t:"1% عند 15/25/35°م = 80/40/20 دقيقة · 2% = 40/20/10 دقيقة",
+   u:"http://www.nivitex.com/downloads/CatalystRequirements.pdf"},
+  {n:"Scott Bader — Crystic Composites Handbook",
+   t:"نسبة الراتنج للفايبر 1.8–2.3:1 للمات (30–35% فايبر) · الروڤينج 1:1 · الحشو حتى 25 جزء لكل 100",
+   u:"https://www.ecfibreglasssupplies.co.uk/user/pdf%20guides/3381_crystic-handbook-dec-05.pdf"},
+  {n:"Pergan — Curing unsaturated polyester resins",
+   t:"أثر الكوبالت: 0.2% / 0.5% / 1.0% = 40 / 15 / 7 دقيقة عند 2% مصلد",
+   u:"https://pergan.com/files/downloads/Curing_unsaturated_polyester_vinylester_and_acrylate_resins.pdf"},
+  {n:"ShapeShift — Fibre Volume Fraction",
+   t:"مات يدوي 15–22% حجمًا (25–35% وزنًا) · مات وروڤينج 25–32% حجمًا",
+   u:"https://shapeshift.tech/knowledge/fibre-volume-fraction/"},
+  {n:"Silpak — Polyester Resins TDS",
+   t:"المصلد 0.5–2% والموصى به 1–1.5%",
+   u:"https://silpak.com/content/pdf/Silpak%20TDB%20SLR22%20Polyester%20Resins.pdf"},
+  {n:"Glassfibre & Resin Supplies — Cobalt Accelerator G",
+   t:"مسرّع الكوبالت 1% يُضاف بنسبة 0.5–2% · لا يُخلط مع المصلد مباشرة",
+   u:"https://grs.ie/product/accelerator-g-1-strength-cobalt/"},
+  {n:"Turkuaz Polyester — product data",
+   t:"راتنجات الصب تُحشى حتى 60% كربونات كالسيوم من وزن الراتنج",
+   u:"https://www.turkuazpolyester.com.tr/UPLOAD/TURKUAZ-EN-RU-DM.pdf"}
+];
+
+/* ---------- بطاقة الأسعار ---------- */
+function pricesHTML(kind){
+  const p = state.prices;
+  const row = (k,label) => `<div>
+      <label class="mf-label">${label}</label>
+      <div class="mf-inwrap"><input type="number" inputmode="decimal" min="0" step="1"
+        data-price="${k}" data-kind="${kind}" value="${p[k]==null?"":p[k]}" placeholder="—">
+        <span class="mf-unit">ج.م/كجم</span></div>
+    </div>`;
+  return `<h2>أسعار المكوّنات</h2>
+    <p class="mf-lead">جنيه لكل كيلوجرام. تُحفظ على جهازك، وتُستخدم في حساب الخلطة والتصنيع.</p>
+    <div class="mf-prices">
+      ${row("resin","راتنج")}${row("mekp","مصلد MEKP")}${row("filler","حشو")}${row("accel","مسرّع")}
+    </div>
+    <div class="mf-total"><span class="k">إجمالي التكلفة</span><span class="v" id="cost-${kind}">—</span></div>`;
+}
+
+/* ---------- بطاقة الحفظ ---------- */
+function saveHTML(kind){
+  const img = state.pendingImage;
+  return `<h2>حفظ الخلطة</h2>
+    <p class="mf-lead">تُحفظ النسب الحالية مع الصورة إن أرفقتها، وتُراجعها في أي وقت من المحفوظات.</p>
+    <div class="mf-grid2">
+      <div><label class="mf-label">اسم الخلطة</label>
+        <div class="mf-inwrap"><input type="text" data-save="name" placeholder="مثال: خزان ٢٠٠٠ لتر" style="direction:rtl;text-align:right;font-size:15px"></div></div>
+      <div><label class="mf-label">الرقم</label>
+        <div class="mf-inwrap"><input type="text" inputmode="numeric" data-save="number" placeholder="${nextNumber()}"></div></div>
+    </div>
+    <button type="button" class="mf-filebtn" data-role="pick-image">
+      ${img ? `<img class="mf-thumb" src="${img}" alt="">` : `<span class="mf-thumb-ph">＋</span>`}
+      <span>${img ? "صورة مرفقة، اضغط للتغيير" : "إرفاق رسمة أو صورة للقطعة"}</span>
+    </button>
+    <input type="file" class="mf-file" data-role="image-input" accept="image/*">
+    <p class="mf-hint" style="margin-top:6px">الصورة للتوضيح فقط، والأبعاد تُدخل يدويًا في حاسبة التصنيع.</p>
+    <button type="button" class="mf-btn" data-role="save-btn">حفظ الخلطة</button>`;
+}
+
+function nextNumber(){
+  const nums = state.mixes.map(m=>num(m.number)).filter(n=>n>0);
+  return nums.length ? String(Math.max.apply(null,nums)+1) : "1";
+}
+
+/* ---------- شاشة الخلطة ---------- */
+function renderMix(){
+  const c = computeMix(state.mix);
+  const rows = [
+    ["راتنج بوليستر","#c98a2c",c.resin,`${fmt(c.resinPct,1)}% من الخلطة`],
+    ["مصلد MEKP","#e0653f",c.mekp,`${fmt(num(state.mix.mekp),2)}% من الراتنج`],
+    ["مسرّع كوبالت","#3fa08a",c.accel,`${fmt(num(state.mix.accel),2)}% من الراتنج`],
+    ["حشو معدني","#9aa7b6",c.filler,`${fmt(c.fillerPct,1)}% من الخلطة`]
+  ];
+  $("#mix-weights").innerHTML = rows.map(r=>`<tr>
+      <td><span class="mf-dot" style="background:${r[1]}"></span>${r[0]}<span class="mf-sub">${r[3]}</span></td>
+      <td class="v">${kgFmt(r[2])} كجم<span class="mf-sub">${gFmt(r[2])} جم</span></td>
+    </tr>`).join("") + `<tr class="total">
+      <td>إجمالي الخلطة</td><td class="v">${kgFmt(c.total)} كجم<span class="mf-sub">${gFmt(c.total)} جم</span></td></tr>`;
+
+  const gel = c.gel;
+  if(gel){
+    $("#mix-gel").textContent = `${fmt(gel.min,0)}–${fmt(gel.max,0)}`;
+    const mid = Math.sqrt(gel.min*gel.max);
+    const pos = clamp((Math.log(mid)-Math.log(2))/(Math.log(120)-Math.log(2))*100, 3, 97);
+    $("#mix-gel-pin").style.insetInlineStart = pos.toFixed(1)+"%";
+  } else {
+    $("#mix-gel").textContent = "—";
+  }
+  let note = "تقدير لكمية نحو ١٠٠ جم في حرارة الورشة. الكمية الكبيرة في إناء واحد تُهلم أسرع.";
+  if(num(state.mix.mekp) < 0.5) note = "المصلد أقل من ٠٫٥٪: احتمال كبير ألا تتصلب الخلطة، راجع نشرة المورّد.";
+  else if(num(state.mix.temp) < 15) note = "الحرارة أقل من ١٥°م: التصلب غير مضمون، ارفع حرارة الورشة أو استخدم راتنج/مصلد مناسب للبرد.";
+  else if(num(state.mix.temp) > 35) note = "الحرارة عالية: الهلام سريع وخطر ارتفاع حرارة الخلطة في الإناء، قسّم الشغل.";
+  $("#mix-gel-note").textContent = note;
+
+  const cost = costOf({resin:c.resin,mekp:c.mekp,filler:c.filler,accel:c.accel}, state.prices);
+  const el = $("#cost-mix");
+  if(el) el.innerHTML = cost.any ? `${fmt(cost.total,2)}<small>ج.م</small>` : `—<small>أدخل الأسعار</small>`;
+
+  badge("mix-filler-badge", num(state.mix.filler)>20 ? ["warn","أعلى من المعتاد في التصفيح"]
+        : num(state.mix.filler)===0 ? ["info","بدون حشو"] : ["","داخل المعتاد"]);
+  const mk = num(state.mix.mekp);
+  badge("mix-mekp-badge", mk<0.5 ? ["warn","أقل من الحد العملي"] : mk>3 ? ["warn","أعلى من الحد العملي"]
+        : (mk>=1&&mk<=2) ? ["","داخل المعتاد"] : ["info","داخل المدى العملي"]);
+  const ac = num(state.mix.accel);
+  badge("mix-accel-badge", ac===0 ? ["info","بدون مسرّع"] : ac>2 ? ["warn","أعلى من المعتاد"]
+        : ac<0.5 ? ["info","أقل من المعتاد"] : ["","داخل المعتاد"]);
+  const tp = num(state.mix.temp);
+  badge("mix-temp-badge", tp<15 ? ["warn","منخفضة"] : tp>35 ? ["warn","مرتفعة جدًا"] : tp>30 ? ["info","مرتفعة"] : ["","مناسبة"]);
+  flash(document.querySelector("#view-mix .mf-hero"));
+}
+function badge(id, spec){
+  const el = document.getElementById(id); if(!el) return;
+  el.className = "mf-badge " + (spec[0]||"");
+  el.textContent = spec[1];
+}
+
+/* ---------- شاشة التصنيع ---------- */
+function dimField(id,label,val,unit,ph){
+  return `<div class="mf-field"><label class="mf-label" for="dim-${id}">${label}</label>
+    <div class="mf-inwrap"><input id="dim-${id}" type="number" inputmode="decimal" min="0" step="1"
+      data-dim="${id}" value="${val==null?"":val}" placeholder="${ph||""}"><span class="mf-unit">${unit}</span></div></div>`;
+}
+function renderDims(){
+  const l = state.lam;
+  let h = "";
+  if(l.shape==="panel") h = dimField("len","الطول",l.len,"سم","200") + dimField("wid","العرض",l.wid,"سم","100");
+  if(l.shape==="pipe") h = dimField("dia","القطر الخارجي",l.dia,"سم","60") + dimField("len","الطول",l.len,"سم","600");
+  if(l.shape==="tank"){
+    h = dimField("dia","القطر",l.dia,"سم","200") + dimField("hgt","الارتفاع",l.hgt,"سم","250")
+      + `<label class="mf-filebtn" style="margin-top:0;border-style:solid">
+          <input type="checkbox" data-dim="cap" ${l.cap?"checked":""} style="width:18px;height:18px">
+          <span>يشمل الغطاء العلوي</span></label>`;
+  }
+  if(l.shape==="manual") h = dimField("area","المساحة المطلوب تغطيتها",l.area,"م²","2");
+  h += dimField("thick","السُمك المطلوب (اختياري)",l.thick,"مم","للمقارنة");
+  $("#lam-dims").innerHTML = h;
+}
+function renderLayers(){
+  $("#lam-layers").innerHTML = state.lam.layers.map((ly,i)=>`<div class="mf-layer">
+      <select data-layer="${i}" data-f="type">
+        <option value="CSM" ${ly.type==="CSM"?"selected":""}>مات CSM</option>
+        <option value="WR" ${ly.type==="WR"?"selected":""}>روڤينج WR</option>
+      </select>
+      <input type="number" inputmode="decimal" min="0" step="50" data-layer="${i}" data-f="weight" value="${ly.weight}">
+      <input type="number" inputmode="numeric" min="0" step="1" data-layer="${i}" data-f="count" value="${ly.count}">
+      <button type="button" class="mf-del" data-del-layer="${i}" aria-label="حذف الطبقة">×</button>
+    </div>`).join("");
+}
+function renderLam(){
+  const L = computeLam(state.lam, state.mix);
+  $("#lam-lead").textContent = L.A>0
+    ? `مساحة ${fmt(L.A,2)} م² · ${fmt(L.areal,0)} جم/م² فايبر · Vf ${fmt(L.vf*100,0)}%`
+    : "أدخل الأبعاد لحساب الكميات.";
+
+  const need = num(state.lam.thick);
+  const share = L.total>0 ? fmt(L.resin/L.total*100,1)+"% من الخلطة" : "";
+  const rows = [
+    ["المساحة", fmt(L.A,2)+" م²", ""],
+    ["السُمك الكلي", fmt(L.tmm,2)+" مم", need>0?"المطلوب "+fmt(need,1)+" مم":"من الطبقات"],
+    ["وزن الفايبر", kgFmt(L.fiber)+" كجم", gFmt(L.fiber)+" جم"],
+    ["وزن الراتنج", kgFmt(L.resin)+" كجم", share],
+    ["المصلد MEKP", kgFmt(L.mekp)+" كجم", fmt(num(state.mix.mekp),2)+"% من الراتنج"],
+    ["المسرّع كوبالت", kgFmt(L.accel)+" كجم", fmt(num(state.mix.accel),2)+"% من الراتنج"],
+    ["الحشو المعدني", kgFmt(L.filler)+" كجم", fmt(num(state.mix.filler),1)+"% من الخلطة"]
+  ];
+  let html = rows.map(r=>`<tr><td>${r[0]}${r[2]?`<span class="mf-sub">${r[2]}</span>`:""}</td>
+      <td class="v">${r[1]}</td></tr>`).join("");
+  html += `<tr class="total"><td>إجمالي الخلطة</td><td class="v">${kgFmt(L.total)} كجم<span class="mf-sub">${gFmt(L.total)} جم</span></td></tr>`;
+  html += `<tr><td>نسبة الفايبر وزنًا</td><td class="v">${fmt(L.glassPct,1)}%</td></tr>`;
+  html += `<tr><td>الراتنج لكل ١ كجم فايبر</td><td class="v">${fmt(L.rg,2)} كجم</td></tr>`;
+  const cost = costOf(L.parts, state.prices);
+  if(cost.any && L.total>0){
+    html += `<tr><td>تكلفة القطعة<span class="mf-sub">${L.A>0?fmt(cost.total/L.A,1)+" ج.م للمتر":""}</span></td>
+      <td class="v">${fmt(cost.total,2)} ج.م</td></tr>`;
+  }
+  $("#lam-results").innerHTML = html;
+
+  const el = $("#cost-lam");
+  if(el) el.innerHTML = cost.any ? `${fmt(cost.total,2)}<small>ج.م</small>` : `—<small>أدخل الأسعار</small>`;
+
+  badge("lam-vf-badge", L.vf<0.15?["warn","منخفضة"] : L.vf<=0.22?["","مات يدوي"] : L.vf<=0.35?["","مات وروڤينج"] : L.vf<=0.45?["info","يحتاج ضغط"] : ["","تفريغ/ضغط"]);
+
+  const notes = [];
+  if(L.A<=0) notes.push(["warn","أدخل الأبعاد أولًا لحساب المساحة والكميات."]);
+  if(need>0 && L.tmm>0){
+    const diff = (need-L.tmm)/need;
+    if(Math.abs(diff)>0.1){
+      const last = state.lam.layers[state.lam.layers.length-1] || {weight:450};
+      const per = num(last.weight)/(DENS.glass*1e6*L.vf)*1000;
+      const n = per>0 ? Math.max(1,Math.round(Math.abs(need-L.tmm)/per)) : 0;
+      notes.push(diff>0
+        ? ["warn",`السُمك المحسوب ${fmt(L.tmm,1)} مم أقل من المطلوب ${fmt(need,1)} مم: تحتاج نحو ${n} طبقة إضافية من ${fmt(num(last.weight),0)} جم/م².`]
+        : ["info",`السُمك المحسوب ${fmt(L.tmm,1)} مم أكبر من المطلوب ${fmt(need,1)} مم: قلّل طبقة أو استخدم وزنًا أقل.`]);
+    } else {
+      notes.push(["","السُمك المحسوب مطابق للمطلوب في حدود ١٠٪."]);
+    }
+  }
+  const hasWR = state.lam.layers.some(x=>x.type==="WR" && num(x.count)>0);
+  if(L.rg>0){
+    const hi = hasWR?1.4:2.6;
+    if(L.rg>hi) notes.push(["info",`نسبة الراتنج للفايبر ${fmt(L.rg,2)}:1 أعلى من المعتاد، وزيادة الراتنج تزيد الوزن والتكلفة.`]);
+    else if(!hasWR && L.rg<1.6) notes.push(["info",`نسبة الراتنج للفايبر ${fmt(L.rg,2)}:1 أقل من المعتاد للمات، وقد يصعب تشريب الفايبر.`]);
+  }
+  if(num(state.mix.temp)<15) notes.push(["warn","حرارة الورشة أقل من ١٥°م: التصلب غير مضمون."]);
+  notes.push(["","الكميات تقديرية، ويُفضّل زيادة ٥–١٠٪ هدر للقص والتشغيل."]);
+  flash(document.querySelector("#view-lam .mf-hero"));
+  $("#lam-notes").innerHTML = notes.map(n=>`<p class="mf-note" style="margin-top:0;margin-bottom:8px;${n[0]===""?"background:#f4f7f3;border-color:#e0e8de;color:#3d5145":""}">${n[1]}</p>`).join("");
+}
+
+/* ---------- المحفوظات ---------- */
+const MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+function dateStr(ts){ const d=new Date(ts); return ar(d.getDate())+" "+MONTHS[d.getMonth()]+" "+ar(d.getFullYear()); }
+
+function renderSaved(){
+  const box = $("#saved-list");
+  if(!state.mixes.length){
+    box.innerHTML = `<p class="mf-empty">لا توجد خلطات محفوظة بعد.<br>احسب خلطة واضغط «حفظ الخلطة».</p>`;
+    return;
+  }
+  box.innerHTML = state.mixes.map(r=>{
+    const c = computeMix(r.mix);
+    const gel = c.gel ? fmt(c.gel.min,0)+"–"+fmt(c.gel.max,0)+" دقيقة" : "—";
+    const lamTxt = r.lam ? fmt(computeLam(r.lam, r.mix).A,2)+" م²" : "—";
+    return `<div class="mf-item">
+      <div class="mf-item-top">
+        <div><h3>${esc(r.name)}</h3><div class="mf-no">خلطة رقم ${ar(esc(r.number))}</div></div>
+        <div class="mf-meta">${dateStr(r.ts)}</div>
+      </div>
+      <div class="mf-item-body">
+        ${r.image?`<img class="mf-item-img" src="${r.image}" alt="رسمة ${esc(r.name)}">`:""}
+        <div class="mf-item-kv">
+          <span>الخلطة</span><b>${kgFmt(c.total)} كجم</b>
+          <span>المصلد</span><b>${fmt(num(r.mix.mekp),2)}%</b>
+          <span>الهلام</span><b>${gel}</b>
+          <span>مساحة</span><b>${lamTxt}</b>
+        </div>
+      </div>
+      <div class="mf-item-act">
+        <button class="primary" data-open="${r.id}">فتح</button>
+        <button data-attach="${r.id}">${r.image?"تغيير الصورة":"إرفاق صورة"}</button>
+        <button class="danger" data-del="${r.id}">${pendingDelete===r.id?"تأكيد":"حذف"}</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+let pendingDelete = null;
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+
+function renderSources(){
+  $("#std-sources").innerHTML = SOURCES.map(s=>`<div class="mf-src">
+      <b>${esc(s.n)}</b><span>${esc(s.t)}</span><br>
+      <a href="${s.u}" target="_blank" rel="noopener">${s.u}</a>
+    </div>`).join("");
+}
+
+/* ---------- عام ---------- */
+function toast(msg){
+  let el = document.getElementById("mf-toast");
+  if(!el){ el=document.createElement("div"); el.id="mf-toast"; document.body.appendChild(el); }
+  el.textContent = msg; el.className = "on";
+  clearTimeout(el._t); el._t = setTimeout(()=>{ el.className=""; }, 2400);
+}
+function syncMixInputs(){
+  $("#mix-batch").value = state.mix.batch;
+  $("#mix-filler").value = state.mix.filler;
+  $("#mix-mekp").value = state.mix.mekp;
+  $("#mix-accel").value = state.mix.accel;
+  $("#mix-temp").value = state.mix.temp;
+  $("#lam-vf").value = state.lam.vf;
+  $$("#mix-batch-chips .mf-chip").forEach(b=>b.classList.toggle("on", num(b.dataset.batch)===num(state.mix.batch)));
+}
+function renderCards(){
+  $$('[data-role="prices"]').forEach(el=>{ const kind = el.closest(".mf-view").id==="view-lam"?"lam":"mix"; el.innerHTML = pricesHTML(kind); });
+  $$('[data-role="save"]').forEach(el=>{ const kind = el.closest(".mf-view").id==="view-lam"?"lam":"mix"; el.innerHTML = saveHTML(kind); });
+}
+function renderAll(){ renderMix(); renderLam(); renderSaved(); renderSources(); }
+
+function setTab(name, silent){
+  state.tab = name;
+  ["mix","lam","saved","std"].forEach(t=>{ const v=document.getElementById("view-"+t); if(v) v.hidden = t!==name; });
+  $$("#nav button").forEach(b=>b.classList.toggle("on", b.dataset.tab===name));
+  if(!silent) write(LS.tab, name);
+  window.scrollTo({top:0,behavior:"instant" in window ? "instant" : "auto"});
+}
+
+function shrink(file, cb){
+  const reader = new FileReader();
+  reader.onload = e=>{
+    const img = new Image();
+    img.onload = ()=>{
+      const max = 900;
+      let w = img.width, h = img.height;
+      const s = Math.min(1, max/Math.max(w,h));
+      w = Math.round(w*s); h = Math.round(h*s);
+      const cv = document.createElement("canvas"); cv.width=w; cv.height=h;
+      const ctx = cv.getContext("2d"); ctx.fillStyle="#fff"; ctx.fillRect(0,0,w,h);
+      ctx.drawImage(img,0,0,w,h);
+      cb(cv.toDataURL("image/jpeg",0.72));
+    };
+    img.onerror = ()=>cb(null);
+    img.src = e.target.result;
+  };
+  reader.onerror = ()=>cb(null);
+  reader.readAsDataURL(file);
+}
+
+function doSave(card){
+  const nameEl = card.querySelector('[data-save="name"]');
+  const numEl = card.querySelector('[data-save="number"]');
+  const name = (nameEl.value||"").trim();
+  if(!name){ toast("اكتب اسم الخلطة أولًا"); nameEl.focus(); return; }
+  const rec = {
+    id: "m"+Date.now(),
+    number: (numEl.value||"").trim() || nextNumber(),
+    name,
+    mix: JSON.parse(JSON.stringify(state.mix)),
+    lam: JSON.parse(JSON.stringify(state.lam)),
+    image: state.pendingImage || null,
+    ts: Date.now()
+  };
+  state.mixes.unshift(rec);
+  if(!write(LS.mixes, state.mixes)){
+    state.mixes.shift();
+    toast("مساحة التخزين على الجهاز امتلأت، احذف صورة أو خلطة قديمة.");
+    return;
+  }
+  state.pendingImage = null;
+  renderCards(); renderSaved();
+  toast("تم حفظ «"+name+"»");
+}
+
+function openMix(id){
+  const r = state.mixes.find(x=>x.id===id); if(!r) return;
+  state.mix = JSON.parse(JSON.stringify(r.mix));
+  if(r.lam) state.lam = JSON.parse(JSON.stringify(r.lam));
+  state.pendingImage = null;
+  persistMix();
+  syncMixInputs(); renderDims(); renderLayers(); renderCards(); renderAll();
+  setTab(r.lam ? "lam" : "mix");
+  toast("تم فتح «"+r.name+"»");
+}
+
+function attachTo(id){
+  const inp = document.createElement("input");
+  inp.type = "file"; inp.accept = "image/*";
+  inp.onchange = ()=>{
+    const f = inp.files && inp.files[0]; if(!f) return;
+    shrink(f, data=>{
+      if(!data){ toast("لم يتم قراءة الصورة"); return; }
+      const r = state.mixes.find(x=>x.id===id); if(!r) return;
+      r.image = data;
+      if(!write(LS.mixes, state.mixes)){ r.image=null; toast("المساحة لا تكفي لهذه الصورة"); return; }
+      renderSaved(); toast("تم إرفاق الصورة");
+    });
+  };
+  inp.click();
+}
+
+function exportBackup(){
+  const blob = new Blob([JSON.stringify({app:"mf-mixes",version:1,exported:new Date().toISOString(),mixes:state.mixes,prices:state.prices},null,1)],{type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "خلطات-الراتنج-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+}
+function importBackup(file){
+  const fr = new FileReader();
+  fr.onload = ()=>{
+    try{
+      const data = JSON.parse(fr.result);
+      const list = Array.isArray(data) ? data : (data.mixes||[]);
+      if(!Array.isArray(list)) throw new Error("bad");
+      const ids = {}; state.mixes.forEach(m=>ids[m.id]=1);
+      let added = 0;
+      list.forEach(m=>{ if(m && m.id && !ids[m.id] && m.mix){ state.mixes.push(m); added++; } });
+      if(data.prices) state.prices = Object.assign(state.prices, data.prices);
+      write(LS.mixes, state.mixes); write(LS.prices, state.prices);
+      renderCards(); renderAll(); toast("تم استرجاع "+added+" خلطة");
+    }catch(e){ toast("الملف غير صالح"); }
+  };
+  fr.readAsText(file);
+}
+
+/* ---------- الأحداث ---------- */
+const mixKeys = ["batch","filler","mekp","accel","temp"];
+mixKeys.forEach(k=>{
+  const el = document.getElementById("mix-"+k);
+  el.addEventListener("input", ()=>{ state.mix[k]=el.value; renderMix(); renderLam(); persistMix(); });
+});
+$("#mix-batch-chips").addEventListener("click", e=>{
+  const b = e.target.closest("[data-batch]"); if(!b) return;
+  state.mix.batch = b.dataset.batch;
+  syncMixInputs(); renderMix(); renderLam(); persistMix();
+});
+$("#lam-vf").addEventListener("input", e=>{ state.lam.vf = e.target.value; renderLam(); persistMix(); });
+$("#lam-add").addEventListener("click", ()=>{
+  const last = state.lam.layers[state.lam.layers.length-1] || {type:"CSM", weight:450};
+  state.lam.layers.push({type:last.type, weight:last.weight, count:1});
+  renderLayers(); renderLam(); persistMix();
+});
+$("#backup-export").addEventListener("click", exportBackup);
+$("#backup-import").addEventListener("click", ()=> $("#backup-file").click());
+$("#backup-file").addEventListener("change", e=>{ const f=e.target.files && e.target.files[0]; if(f) importBackup(f); e.target.value=""; });
+
+document.addEventListener("input", e=>{
+  const p = e.target.closest("[data-price]");
+  if(p){ state.prices[p.dataset.price] = p.value; renderMix(); renderLam(); persistMix(); return; }
+  const d = e.target.closest("[data-dim]");
+  if(d && d.type!=="checkbox"){ state.lam[d.dataset.dim] = d.value; renderLam(); persistMix(); return; }
+  const ly = e.target.closest("[data-layer]");
+  if(ly && ly.tagName!=="SELECT"){ state.lam.layers[+ly.dataset.layer][ly.dataset.f] = ly.value; renderLam(); persistMix(); }
+});
+document.addEventListener("change", e=>{
+  const d = e.target.closest("[data-dim]");
+  if(d && d.type==="checkbox"){ state.lam[d.dataset.dim] = d.checked; renderLam(); persistMix(); return; }
+  const ly = e.target.closest("[data-layer]");
+  if(ly && ly.tagName==="SELECT"){ state.lam.layers[+ly.dataset.layer][ly.dataset.f] = ly.value; renderLam(); persistMix(); return; }
+  const f = e.target.closest('[data-role="image-input"]');
+  if(f && f.files && f.files[0]){
+    shrink(f.files[0], data=>{
+      if(!data){ toast("لم يتم قراءة الصورة"); return; }
+      state.pendingImage = data; renderCards();
+    });
+  }
+});
+document.addEventListener("click", e=>{
+  const t = e.target;
+  if(t.closest('[data-role="pick-image"]')){
+    const card = t.closest('[data-role="save"]');
+    const inp = card.querySelector('[data-role="image-input"]');
+    if(inp) inp.click();
+    return;
+  }
+  const sb = t.closest('[data-role="save-btn"]');
+  if(sb){ doSave(sb.closest('[data-role="save"]')); return; }
+  const dl = t.closest("[data-del-layer]");
+  if(dl){ const i=+dl.dataset.delLayer; state.lam.layers.splice(i,1); renderLayers(); renderLam(); persistMix(); return; }
+  const sh = t.closest("#lam-shape button");
+  if(sh){ state.lam.shape = sh.dataset.shape;
+    $$("#lam-shape button").forEach(b=>b.classList.toggle("on", b===sh));
+    renderDims(); renderLam(); persistMix(); return; }
+  const nav = t.closest("#nav button");
+  if(nav){ setTab(nav.dataset.tab); return; }
+  const op = t.closest("[data-open]");
+  if(op){ openMix(op.dataset.open); return; }
+  const at = t.closest("[data-attach]");
+  if(at){ attachTo(at.dataset.attach); return; }
+  const dx = t.closest("[data-del]");
+  if(dx){
+    const id = dx.dataset.del;
+    if(pendingDelete===id){
+      state.mixes = state.mixes.filter(x=>x.id!==id);
+      pendingDelete = null; write(LS.mixes, state.mixes); renderSaved(); toast("تم الحذف");
+    } else { pendingDelete = id; renderSaved(); }
+    return;
+  }
+  const ih = t.closest("#install-hide");
+  if(ih){ $("#install-card").classList.remove("show"); write(LS.hint,true); }
+});
+document.addEventListener("keydown", e=>{
+  if(e.key==="Enter" && e.target.matches('[data-save="name"],[data-save="number"]')){
+    const card = e.target.closest('[data-role="save"]'); if(card) doSave(card);
+  }
+});
+
+/* ---------- التثبيت على الشاشة ---------- */
+function setupInstall(){
+  const dismissed = read(LS.hint,false);
+  const standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
+  if(dismissed || standalone) return;
+  const ua = navigator.userAgent;
+  const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+  const steps = isIOS
+    ? ["افتح الصفحة في متصفح Safari.","اضغط زر المشاركة، المربع مع السهم لأعلى.","اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة»."]
+    : ["افتح الصفحة في متصفح Chrome.","اضغط قائمة النقاط الثلاث أعلى المتصفح.","اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق»."];
+  $("#install-steps").innerHTML = steps.map(s=>`<li>${s}</li>`).join("");
+  $("#install-card").classList.add("show");
+}
+
+/* ---------- التشغيل ---------- */
+(function init(){
+  const st = document.createElement("style");
+  st.textContent = "#mf-toast{position:fixed;inset-inline:0;bottom:calc(78px + env(safe-area-inset-bottom));margin:0 auto;width:max-content;max-width:88%;background:#1a1d22;color:#f1efea;border:1px solid rgba(201,146,79,.38);padding:11px 18px;border-radius:12px;font-size:13px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:60;font-family:var(--font);box-shadow:0 10px 30px -12px rgba(0,0,0,.5)}#mf-toast.on{opacity:1;transform:none}";
+  document.head.appendChild(st);
+
+  load();
+  syncMixInputs();
+  renderDims();
+  renderLayers();
+  renderCards();
+  renderAll();
+  setTab(state.tab || "mix", true);
+  setupInstall();
+
+  if("serviceWorker" in navigator && location.protocol==="https:"){
+    window.addEventListener("load", ()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); });
+  }
+})();
+</script>
+</body>
+</html>
