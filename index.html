@@ -53,6 +53,14 @@ button,input,select{font:inherit;color:inherit}
   font-family:var(--font-head);font-size:26px;font-weight:700;
   box-shadow:0 10px 24px -16px rgba(201,146,79,.8), inset 0 1px 0 rgba(255,255,255,.06);
 }
+.mf-installbtn{
+  margin-top:14px; display:flex; flex-direction:column; align-items:flex-start; gap:2px;
+  border:1px solid var(--accent-line); background:var(--accent-soft); border-radius:13px;
+  padding:11px 16px; cursor:pointer; width:100%; text-align:right;
+}
+.mf-installbtn .mf-ib-main{font-family:var(--font-head);font-size:13.5px;font-weight:700;color:var(--accent-2)}
+.mf-installbtn .mf-ib-sub{font-size:11.5px;color:var(--muted)}
+.mf-installbtn:active{transform:translateY(1px)}
 .mf-kicker{font-size:11.5px;letter-spacing:1.6px;color:var(--accent);font-family:var(--font-head);margin-bottom:3px}
 .mf-head h1{font-size:21px;color:#fff}
 .mf-owner{font-size:12.5px;color:var(--muted);margin-top:3px}
@@ -253,6 +261,10 @@ button,input,select{font:inherit;color:inherit}
       <p class="mf-kicker">حاسبة الخلطات والتصنيع</p>
       <h1>محمد صبحى الفرماوي</h1>
       <p class="mf-owner">راتنج بوليستر وألياف زجاجية · قسم البحث والتطوير</p>
+      <button type="button" id="install-btn" class="mf-installbtn" hidden>
+        <span class="mf-ib-main">ثبّت البرنامج على الشاشة</span>
+        <span class="mf-ib-sub">يفتح من أيقونة، ويشتغل بدون إنترنت</span>
+      </button>
     </div>
   </div>
 </header>
@@ -1171,12 +1183,33 @@ document.addEventListener("keydown", e=>{
 });
 
 /* ---------- التثبيت على الشاشة ---------- */
+(function installFlow(){
+  const btn = document.getElementById("install-btn");
+  if(!btn) return;
+  const standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
+  const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  if(standalone || !mobile) return;
+  if(read("mf.installed.v1", false)) return;
+  let ev = null;
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); ev = e; btn.hidden = false; });
+  window.addEventListener("appinstalled", () => { btn.hidden = true; write("mf.installed.v1", true); });
+  btn.addEventListener("click", async () => {
+    if(!ev) return;
+    try {
+      ev.prompt();
+      const choice = await ev.userChoice;
+      if(choice && choice.outcome === "accepted"){ btn.hidden = true; write("mf.installed.v1", true); }
+    } catch(err){}
+    ev = null;
+  });
+})();
 function setupInstall(){
   const dismissed = read(LS.hint,false);
   const standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
   if(dismissed || standalone) return;
   const ua = navigator.userAgent;
   const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+  if(!isIOS) return;
   const steps = isIOS
     ? ["افتح الصفحة في متصفح Safari.","اضغط زر المشاركة، المربع مع السهم لأعلى.","اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة»."]
     : ["افتح الصفحة في متصفح Chrome.","اضغط قائمة النقاط الثلاث أعلى المتصفح.","اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق»."];
