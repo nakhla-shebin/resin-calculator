@@ -301,7 +301,7 @@ button,input,select{font:inherit;color:inherit}
           <input id="mix-filler" type="number" inputmode="decimal" min="0" max="60" step="1" value="20">
           <span class="mf-unit">%</span>
         </div>
-        <p class="mf-hint">من إجمالي الخلطة · المعتاد <span class="num">٠–٢٠٪</span> في التصفيح، والصب أعلى <span id="mix-filler-badge"></span></p>
+        <p class="mf-hint">من إجمالي الخلطة · المعتاد من <span class="num">٠</span> إلى <span class="num">٢٠٪</span> في التصفيح، والصب أعلى <span id="mix-filler-badge"></span></p>
       </div>
       <div class="mf-field">
         <label class="mf-label" for="mix-mekp">المصلد <span class="mf-hint-inline">سائل التصلب · من وزن الراتنج</span></label>
@@ -309,7 +309,7 @@ button,input,select{font:inherit;color:inherit}
           <input id="mix-mekp" type="number" inputmode="decimal" min="0.1" max="6" step="0.1" value="1.5">
           <span class="mf-unit">%</span>
         </div>
-        <p class="mf-hint">المعتاد <span class="num">١–٢٪</span> · المدى العملي <span class="num">٠٫٥–٣٪</span> <span id="mix-mekp-badge"></span></p>
+        <p class="mf-hint">المعتاد من <span class="num">١</span> إلى <span class="num">٢٪</span> · والمدى العملي من <span class="num">٠٫٥</span> إلى <span class="num">٣٪</span> <span id="mix-mekp-badge"></span></p>
       </div>
       <div class="mf-field">
         <label class="mf-label" for="mix-accel">المسرّع <span class="mf-hint-inline">سائل تسريع التصلب · من وزن الراتنج</span></label>
@@ -317,7 +317,7 @@ button,input,select{font:inherit;color:inherit}
           <input id="mix-accel" type="number" inputmode="decimal" min="0" max="3" step="0.1" value="0">
           <span class="mf-unit">%</span>
         </div>
-        <p class="mf-hint">اتركه <span class="num">٠</span> لو الراتنج مسرَّع مسبقًا · عند الاستخدام <span class="num">٠٫٥–٢٪</span> <span id="mix-accel-badge"></span></p>
+        <p class="mf-hint">اتركه <span class="num">٠</span> لو الراتنج مسرَّع مسبقًا · عند الاستخدام من <span class="num">٠٫٥</span> إلى <span class="num">٢٪</span> <span id="mix-accel-badge"></span></p>
       </div>
       <div class="mf-field">
         <label class="mf-label" for="mix-temp">درجة حرارة الورشة</label>
@@ -325,7 +325,7 @@ button,input,select{font:inherit;color:inherit}
           <input id="mix-temp" type="number" inputmode="decimal" min="5" max="50" step="1" value="30">
           <span class="mf-unit">°م</span>
         </div>
-        <p class="mf-hint">المدى المناسب <span class="num">١٥–٣٠°م</span> · أقل من <span class="num">١٥°م</span> يعرّض الطبقة لنقص التصلب <span id="mix-temp-badge"></span></p>
+        <p class="mf-hint">المدى المناسب من <span class="num">١٥</span> إلى <span class="num">٣٠°م</span> · أقل من <span class="num">١٥°م</span> يعرّض الطبقة لنقص التصلب <span id="mix-temp-badge"></span></p>
       </div>
     </div>
 
@@ -383,7 +383,7 @@ button,input,select{font:inherit;color:inherit}
           <input id="lam-vf" type="number" inputmode="decimal" min="5" max="70" step="1" value="20">
           <span class="mf-unit">%</span>
         </div>
-        <p class="mf-hint">مات يدوي <span class="num">١٥–٢٢٪</span> · مات وروڤينج <span class="num">٢٥–٣٢٪</span> · تفريغ <span class="num">٤٥–٥٥٪</span> <span id="lam-vf-badge"></span></p>
+        <p class="mf-hint">مات يدوي من <span class="num">١٥</span> إلى <span class="num">٢٢٪</span> · ومات وروڤينج من <span class="num">٢٥</span> إلى <span class="num">٣٢٪</span> · وتفريغ من <span class="num">٤٥</span> إلى <span class="num">٥٥٪</span> <span id="lam-vf-badge"></span></p>
       </div>
     </div>
 
@@ -438,16 +438,16 @@ button,input,select{font:inherit;color:inherit}
   <section class="mf-view" id="view-std" hidden>
     <div class="mf-card">
       <h2>النسب المرجعية</h2>
-      <p class="mf-lead">المدى المتعارف عليه في مصادر الصناعة، وكلها قابلة للتعديل في الحاسبة.</p>
+      <p class="mf-lead">المدى المتعارف عليه في الصناعة، وكلها قابلة للتعديل في الحاسبة.</p>
       <table class="mf-table">
         <thead><tr><th>البند</th><th style="text-align:left">المدى</th></tr></thead>
         <tbody>
-          <tr><td>المصلد من وزن الراتنج</td><td class="v">١–٢٪ <span class="mf-sub">عملي: ٠٫٥–٣٪</span></td></tr>
-          <tr><td>المسرّع من وزن الراتنج</td><td class="v">٠٫٥–٢٪ <span class="mf-sub">عند الاستخدام</span></td></tr>
-          <tr><td>الحشو المعدني من الخلطة</td><td class="v">٠–٢٠٪ <span class="mf-sub">الصب أعلى</span></td></tr>
-          <tr><td>حرارة الورشة</td><td class="v">١٥–٣٠°م <span class="mf-sub">الأفضل ٢٠°م</span></td></tr>
-          <tr><td>الراتنج مقابل وزن الفايبر (مات)</td><td class="v">١٫٨–٢٫٣ ضعف <span class="mf-sub">٣٠–٣٥٪ فايبر وزنًا</span></td></tr>
-          <tr><td>الراتنج مقابل وزن الفايبر (روڤينج)</td><td class="v">١–١٫٢٥ ضعف <span class="mf-sub">٤٥–٥٠٪ فايبر وزنًا</span></td></tr>
+          <tr><td>المصلد من وزن الراتنج</td><td class="v">من ١ إلى ٢٪ <span class="mf-sub">عمليًا من ٠٫٥ إلى ٣٪</span></td></tr>
+          <tr><td>المسرّع من وزن الراتنج</td><td class="v">من ٠٫٥ إلى ٢٪ <span class="mf-sub">عند الاستخدام</span></td></tr>
+          <tr><td>الحشو المعدني من الخلطة</td><td class="v">من ٠ إلى ٢٠٪ <span class="mf-sub">والصب أعلى</span></td></tr>
+          <tr><td>حرارة الورشة</td><td class="v">من ١٥ إلى ٣٠°م <span class="mf-sub">والأفضل ٢٠°م</span></td></tr>
+          <tr><td>الراتنج مقابل وزن الفايبر (مات)</td><td class="v">من ١٫٨ إلى ٢٫٣ ضعف <span class="mf-sub">والفايبر من ٣٠ إلى ٣٥٪ وزنًا</span></td></tr>
+          <tr><td>الراتنج مقابل وزن الفايبر (روڤينج)</td><td class="v">من ١ إلى ١٫٢٥ ضعف <span class="mf-sub">والفايبر من ٤٥ إلى ٥٠٪ وزنًا</span></td></tr>
         </tbody>
       </table>
       <p class="mf-note"><strong>القاعدة:</strong> نشرة بيانات المورّد للراتنج المستخدم هي المرجع عند أي اختلاف.</p>
@@ -681,7 +681,7 @@ function renderMix(){
 
   const gel = c.gel;
   if(gel){
-    $("#mix-gel").textContent = `${fmt(gel.min,0)}–${fmt(gel.max,0)}`;
+    $("#mix-gel").textContent = `${fmt(gel.min,0)} إلى ${fmt(gel.max,0)}`;
     const mid = Math.sqrt(gel.min*gel.max);
     const pos = clamp((Math.log(mid)-Math.log(2))/(Math.log(120)-Math.log(2))*100, 3, 97);
     $("#mix-gel-pin").style.insetInlineStart = pos.toFixed(1)+"%";
@@ -838,7 +838,7 @@ function renderLam(){
     else if(!hasWR && L.rg<1.6) notes.push(["info",`نسبة الراتنج للفايبر ${fmt(L.rg,2)}:1 أقل من المعتاد للمات، وقد يصعب تشريب الفايبر.`]);
   }
   if(num(state.mix.temp)<15) notes.push(["warn","حرارة الورشة أقل من ١٥°م: التصلب غير مضمون."]);
-  notes.push(["","الكميات تقديرية، ويُفضّل زيادة ٥–١٠٪ هدر للقص والتشغيل."]);
+  notes.push(["","الكميات تقديرية، ويُفضّل زيادة من ٥ إلى ١٠٪ هدر للقص والتشغيل."]);
   flash(document.querySelector("#view-lam .mf-hero"));
   $("#lam-notes").innerHTML = notes.map(n=>`<p class="mf-note" style="margin-top:0;margin-bottom:8px;${n[0]===""?"background:#f4f7f3;border-color:#e0e8de;color:#3d5145":""}">${n[1]}</p>`).join("");
 }
@@ -865,7 +865,7 @@ function renderSaved(){
   }
   box.innerHTML = list.map(r=>{
     const c = computeMix(r.mix);
-    const gel = c.gel ? fmt(c.gel.min,0)+"–"+fmt(c.gel.max,0)+" دقيقة" : "—";
+    const gel = c.gel ? "من "+fmt(c.gel.min,0)+" إلى "+fmt(c.gel.max,0)+" دقيقة" : "—";
     const lamTxt = r.lam ? fmt(computeLam(r.lam, r.mix).A,2)+" م²" : "—";
     return `<div class="mf-item">
       <div class="mf-item-top">
