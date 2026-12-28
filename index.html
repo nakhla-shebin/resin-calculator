@@ -812,7 +812,7 @@ function renderLam(){
   ];
   if(L.partsInfo.count){
     rows.push(["مساحة الخزان", fmt(L.shellArea,2)+" م²", ""]);
-    rows.push(["مساحة القطع", fmt(L.partsInfo.area,2)+" م²", L.partsInfo.made+" تصنيع · "+L.partsInfo.bought+" جاهزة"]);
+    rows.push(["مساحة القطع", fmt(L.partsInfo.area,2)+" م²", ar(L.partsInfo.made)+" بالتصنيع · "+ar(L.partsInfo.bought)+" جاهزة"]);
   }
   let html = rows.map(r=>`<tr><td>${r[0]}${r[2]?`<span class="mf-sub">${r[2]}</span>`:""}</td>
       <td class="v">${r[1]}</td></tr>`).join("");
