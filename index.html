@@ -947,7 +947,7 @@ function toast(msg){
   el.textContent = msg; el.className = "on";
   clearTimeout(el._t); el._t = setTimeout(()=>{ el.className=""; }, 2400);
 }
-function syncChips(){ 4084("#mix-batch-chips .mf-chip").forEach(b=>b.classList.toggle("on", num(b.dataset.batch)===num(state.mix.batch))); }
+function syncChips(){ $$("#mix-batch-chips .mf-chip").forEach(b=>b.classList.toggle("on", num(b.dataset.batch)===num(state.mix.batch))); }
 function syncMixInputs(){
   $("#mix-batch").value = state.mix.batch;
   $("#mix-filler").value = state.mix.filler;
