@@ -155,6 +155,14 @@ button,input,select{font:inherit;color:inherit}
 .mf-layer select,.mf-layer input{border:1px solid var(--line);border-radius:11px;background:#15181c;padding:11px 8px;font-size:14px;width:100%;direction:ltr;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
 .mf-layer select{direction:rtl;text-align:right;padding-inline-start:10px;color:var(--ink2)}
 .mf-layer .mf-del{border:1px solid var(--line);background:#15181c;border-radius:11px;height:42px;color:var(--muted);cursor:pointer;font-size:16px;line-height:1}
+.mf-part{border:1px solid var(--line);border-radius:13px;padding:11px;margin-bottom:9px;background:#171a1f}
+.mf-part-head{display:grid;grid-template-columns:1fr 1fr 34px;gap:7px;align-items:center;margin-bottom:8px}
+.mf-part-head select{border:1px solid var(--line);border-radius:10px;background:#15181c;color:var(--ink2);padding:9px 8px;font-size:13px;width:100%}
+.mf-part-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.mf-part-grid div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.mf-part-grid span{font-size:9.5px;color:var(--muted);text-align:center}
+.mf-part-grid input{border:1px solid var(--line);border-radius:9px;background:#15181c;color:#fff;padding:8px 4px;font-size:13px;width:100%;text-align:center;direction:ltr;font-variant-numeric:tabular-nums}
+.mf-part-grid input:disabled{opacity:.35}
 .mf-add{border:1px dashed var(--line);background:transparent;border-radius:12px;padding:11px;width:100%;cursor:pointer;color:var(--accent);font-size:13px}
 .mf-layer-head{display:grid;grid-template-columns:1fr 92px 58px 34px;gap:7px;font-size:10.5px;color:var(--muted);margin-bottom:7px;text-align:center}
 .mf-layer-head span:first-child{text-align:right}
@@ -364,6 +372,13 @@ button,input,select{font:inherit;color:inherit}
       </div>
     </div>
 
+    <div class="mf-card">
+      <h2>القطع والإضافات</h2>
+      <p class="mf-lead">مناهل وفلانشات وفتحات على الخزان. تُحسب مساحة كل قطعة من القطرين وتُضاف لمساحة الخزان، والجاهزة تُحسب كبند شراء في التكلفة فقط.</p>
+      <div id="lam-parts"></div>
+      <button class="mf-add" id="lam-add-part">+ إضافة قطعة</button>
+    </div>
+
     <div class="mf-card mf-hero">
       <h2>ناتج التصنيع</h2>
       <p class="mf-lead" id="lam-lead"></p>
@@ -478,8 +493,8 @@ const LS = {mixes:"mf.mixes.v1", prices:"mf.prices.v1", mix:"mf.mix.v1", lam:"mf
 const state = {
   mix:{batch:10, filler:25, mekp:1.5, accel:0, temp:30},
   lam:{shape:"panel", len:200, wid:100, dia:60, hgt:120, thick:0, cap:true, area:2,
-       layers:[{type:"CSM", weight:450, count:3}], vf:20},
-  prices:{resin:"", mekp:"", filler:"", accel:""},
+       layers:[{type:"CSM", weight:450, count:3}], vf:20, parts:[]},
+  prices:{resin:"", mekp:"", filler:"", accel:"", glass:""},
   mixes:[], tab:"mix", pendingImage:null, dept:"", search:{q:"",dept:""}
 };
 
@@ -543,13 +558,30 @@ function lamArea(l){
   }
   return Math.max(0,num(l.area));
 }
+function partsCalc(l, perPly){
+  const list = (l.parts||[]).filter(p=>num(p.count)>0 && num(p.od)>0);
+  let area=0, fiber=0, readyCost=0, made=0, bought=0;
+  list.forEach(p=>{
+    const idn = num(p.id)/100, odn = num(p.od)/100;
+    const n = Math.max(1, num(p.count));
+    const a = Math.PI/4*Math.max(0, odn*odn - idn*idn)*n;
+    area += a;
+    if(p.exec === "buy"){ readyCost += num(p.price)*n; bought += n; }
+    else { fiber += perPly*Math.max(0,num(p.layers))*a/1000; made += n; }
+  });
+  return {area, fiber, readyCost, made, bought, count: list.length};
+}
 function computeLam(l, m){
-  const A = lamArea(l);
+  const shellArea = lamArea(l);
   const vf = clamp(num(l.vf)/100,0.05,0.7);
   const areal = (l.layers||[]).reduce((s,x)=> s + num(x.weight)*num(x.count), 0);
-  const fiber = areal*A/1000;
-  const tmm = areal>0 ? areal/(DENS.glass*1e6*vf)*1000 : 0;
-  const vol = A*tmm/1000;
+  const plies = (l.layers||[]).reduce((s,x)=> s + Math.max(0,num(x.count)), 0);
+  const perPly = plies>0 ? areal/plies : 0;
+  const P = partsCalc(l, perPly);
+  const A = shellArea + P.area;
+  const fiber = areal*shellArea/1000 + P.fiber;
+  const vol = (fiber/(DENS.glass*1000))/vf;
+  const tmm = A>0 ? vol/A*1000 : 0;
   const mV = vol*(1-vf);
   const f = clamp(num(m.filler),0,90)/100;
   const rhoPaste = 1/(f/DENS.filler + (1-f)/DENS.resin);
@@ -557,15 +589,17 @@ function computeLam(l, m){
   const resin = paste*(1-f), filler = paste*f;
   const mekp = resin*num(m.mekp)/100, accel = resin*num(m.accel)/100;
   const total = fiber+resin+filler+mekp+accel;
-  return {A, vf, areal, fiber, tmm, vol, paste, resin, filler, mekp, accel, total,
+  return {A, shellArea, vf, areal, fiber, tmm, vol, paste, resin, filler, mekp, accel, total,
           glassPct: total>0? fiber/total*100 : 0,
           rg: fiber>0? resin/fiber : 0,
+          partsInfo: P,
           parts:{resin, mekp, filler, accel}};
 }
 function costOf(parts, p){
   const P = k => num(p[k]);
-  const total = parts.resin*P("resin") + parts.mekp*P("mekp") + parts.filler*P("filler") + parts.accel*P("accel");
-  const any = ["resin","mekp","filler","accel"].some(k => String(p[k]==null?"":p[k]).trim()!=="");
+  const total = parts.resin*P("resin") + parts.mekp*P("mekp") + parts.filler*P("filler")
+    + parts.accel*P("accel") + (parts.glass||0)*P("glass") + (parts.ready||0);
+  const any = ["resin","mekp","filler","accel","glass"].some(k => String(p[k]==null?"":p[k]).trim()!=="");
   return {total, any};
 }
 
@@ -611,7 +645,7 @@ function pricesHTML(kind){
   return `<h2>أسعار المكوّنات</h2>
     <p class="mf-lead">جنيه لكل كيلوجرام. تُحفظ على جهازك، وتُستخدم في حساب الخلطة والتصنيع.</p>
     <div class="mf-prices">
-      ${row("resin","راتنج")}${row("mekp","مصلد")}${row("filler","حشو")}${row("accel","مسرّع")}
+      ${row("resin","راتنج")}${row("mekp","مصلد")}${row("filler","حشو")}${row("accel","مسرّع")}${row("glass","فايبر زجاج")}
     </div>
     <div class="mf-total"><span class="k">إجمالي التكلفة</span><span class="v" id="cost-${kind}">—</span></div>`;
 }
@@ -677,7 +711,7 @@ function renderMix(){
   else if(num(state.mix.temp) > 35) note = "الحرارة عالية: الهلام سريع وخطر ارتفاع حرارة الخلطة في الإناء، قسّم الشغل.";
   $("#mix-gel-note").textContent = note;
 
-  const cost = costOf({resin:c.resin,mekp:c.mekp,filler:c.filler,accel:c.accel}, state.prices);
+  const cost = costOf({resin:c.resin,mekp:c.mekp,filler:c.filler,accel:c.accel,glass:0,ready:0}, state.prices);
   const el = $("#cost-mix");
   if(el) el.innerHTML = cost.any ? `${fmt(cost.total,2)}<small>ج.م</small>` : `—<small>أدخل الأسعار</small>`;
 
@@ -731,6 +765,33 @@ function renderLayers(){
       <button type="button" class="mf-del" data-del-layer="${i}" aria-label="حذف الطبقة">×</button>
     </div>`).join("");
 }
+function renderParts(){
+  const box = document.getElementById("lam-parts");
+  if(!box) return;
+  const list = state.lam.parts || [];
+  if(!list.length){ box.innerHTML = `<p class="mf-hint" style="margin:0 0 10px">لا توجد قطع مضافة.</p>`; return; }
+  box.innerHTML = list.map((p,i)=>`<div class="mf-part">
+      <div class="mf-part-head">
+        <select data-part="${i}" data-f="type">
+          <option value="منهل" ${p.type==="منهل"?"selected":""}>منهل</option>
+          <option value="فلانشة" ${p.type==="فلانشة"?"selected":""}>فلانشة</option>
+          <option value="فتحة" ${p.type==="فتحة"?"selected":""}>فتحة</option>
+        </select>
+        <select data-part="${i}" data-f="exec">
+          <option value="make" ${p.exec==="make"?"selected":""}>تصنيع في المصنع</option>
+          <option value="buy" ${p.exec==="buy"?"selected":""}>جاهزة تُشترى</option>
+        </select>
+        <button type="button" class="mf-del" data-del-part="${i}" aria-label="حذف القطعة">×</button>
+      </div>
+      <div class="mf-part-grid">
+        <div><span>داخلي سم</span><input type="number" inputmode="decimal" data-part="${i}" data-f="id" value="${p.id}"></div>
+        <div><span>خارجي سم</span><input type="number" inputmode="decimal" data-part="${i}" data-f="od" value="${p.od}"></div>
+        <div><span>طبقات</span><input type="number" inputmode="numeric" data-part="${i}" data-f="layers" value="${p.layers}" ${p.exec==="buy"?"disabled":""}></div>
+        <div><span>العدد</span><input type="number" inputmode="numeric" data-part="${i}" data-f="count" value="${p.count}"></div>
+        <div><span>سعر الجاهزة</span><input type="number" inputmode="decimal" data-part="${i}" data-f="price" value="${p.price||""}" ${p.exec==="make"?"disabled":""}></div>
+      </div>
+    </div>`).join("");
+}
 function renderLam(){
   const L = computeLam(state.lam, state.mix);
   $("#lam-lead").textContent = L.A>0
@@ -748,12 +809,19 @@ function renderLam(){
     ["المسرّع", kgFmt(L.accel)+" كجم", fmt(num(state.mix.accel),2)+"% من الراتنج"],
     ["الحشو المعدني", kgFmt(L.filler)+" كجم", fmt(num(state.mix.filler),1)+"% من الخلطة"]
   ];
+  if(L.partsInfo.count){
+    rows.push(["مساحة الخزان", fmt(L.shellArea,2)+" م²", ""]);
+    rows.push(["مساحة القطع", fmt(L.partsInfo.area,2)+" م²", L.partsInfo.made+" تصنيع · "+L.partsInfo.bought+" جاهزة"]);
+  }
   let html = rows.map(r=>`<tr><td>${r[0]}${r[2]?`<span class="mf-sub">${r[2]}</span>`:""}</td>
       <td class="v">${r[1]}</td></tr>`).join("");
   html += `<tr class="total"><td>إجمالي الخلطة</td><td class="v">${kgFmt(L.total)} كجم<span class="mf-sub">${gFmt(L.total)} جم</span></td></tr>`;
   html += `<tr><td>نسبة الفايبر وزنًا</td><td class="v">${fmt(L.glassPct,1)}%</td></tr>`;
+  if(L.partsInfo.readyCost>0){
+    html += `<tr><td>قطع جاهزة (شراء)<span class="mf-sub">${L.partsInfo.bought} قطعة</span></td><td class="v">${fmt(L.partsInfo.readyCost,0)} ج.م</td></tr>`;
+  }
   html += `<tr><td>الراتنج لكل ١ كجم فايبر</td><td class="v">${fmt(L.rg,2)} كجم</td></tr>`;
-  const cost = costOf(L.parts, state.prices);
+  const cost = costOf({resin:L.resin,mekp:L.mekp,filler:L.filler,accel:L.accel,glass:L.fiber,ready:L.partsInfo.readyCost}, state.prices);
   if(cost.any && L.total>0){
     html += `<tr><td>تكلفة القطعة<span class="mf-sub">${L.A>0?fmt(cost.total/L.A,1)+" ج.م للمتر":""}</span></td>
       <td class="v">${fmt(cost.total,2)} ج.م</td></tr>`;
@@ -959,7 +1027,7 @@ function openMix(id){
   if(r.lam) state.lam = JSON.parse(JSON.stringify(r.lam));
   state.pendingImage = null;
   persistMix();
-  syncMixInputs(); renderDims(); renderLayers(); renderCards(); renderAll();
+  syncMixInputs(); renderDims(); renderLayers(); renderParts(); renderCards(); renderAll();
   setTab(r.lam ? "lam" : "mix");
   toast("تم فتح «"+r.name+"»");
 }
@@ -1018,6 +1086,11 @@ $("#mix-batch-chips").addEventListener("click", e=>{
   syncMixInputs(); renderMix(); renderLam(); persistMix();
 });
 $("#lam-vf").addEventListener("input", e=>{ state.lam.vf = e.target.value; renderLam(); persistMix(); });
+$("#lam-add-part").addEventListener("click", ()=>{
+  state.lam.parts = state.lam.parts || [];
+  state.lam.parts.push({type:"منهل", id:60, od:80, layers:2, count:1, exec:"make", price:""});
+  renderParts(); renderLam(); persistMix();
+});
 $("#lam-add").addEventListener("click", ()=>{
   const last = state.lam.layers[state.lam.layers.length-1] || {type:"CSM", weight:450};
   state.lam.layers.push({type:last.type, weight:last.weight, count:1});
@@ -1033,13 +1106,17 @@ document.addEventListener("input", e=>{
   const d = e.target.closest("[data-dim]");
   if(d && d.type!=="checkbox"){ state.lam[d.dataset.dim] = d.value; renderLam(); persistMix(); return; }
   const ly = e.target.closest("[data-layer]");
-  if(ly && ly.tagName!=="SELECT"){ state.lam.layers[+ly.dataset.layer][ly.dataset.f] = ly.value; renderLam(); persistMix(); }
+  if(ly && ly.tagName!=="SELECT"){ state.lam.layers[+ly.dataset.layer][ly.dataset.f] = ly.value; renderLam(); persistMix(); return; }
+  const pt = e.target.closest("[data-part]");
+  if(pt && pt.tagName!=="SELECT"){ state.lam.parts[+pt.dataset.part][pt.dataset.f] = pt.value; renderLam(); persistMix(); }
 });
 document.addEventListener("change", e=>{
   const d = e.target.closest("[data-dim]");
   if(d && d.type==="checkbox"){ state.lam[d.dataset.dim] = d.checked; renderLam(); persistMix(); return; }
   const ly = e.target.closest("[data-layer]");
   if(ly && ly.tagName==="SELECT"){ state.lam.layers[+ly.dataset.layer][ly.dataset.f] = ly.value; renderLam(); persistMix(); return; }
+  const pt = e.target.closest("[data-part]");
+  if(pt && pt.tagName==="SELECT"){ state.lam.parts[+pt.dataset.part][pt.dataset.f] = pt.value; renderParts(); renderLam(); persistMix(); return; }
   const f = e.target.closest('[data-role="image-input"]');
   if(f && f.files && f.files[0]){
     shrink(f.files[0], data=>{
@@ -1064,6 +1141,8 @@ document.addEventListener("click", e=>{
   if(sh){ state.lam.shape = sh.dataset.shape;
     $$("#lam-shape button").forEach(b=>b.classList.toggle("on", b===sh));
     renderDims(); renderLam(); persistMix(); return; }
+  const dp = t.closest("[data-del-part]");
+  if(dp){ state.lam.parts.splice(+dp.dataset.delPart,1); renderParts(); renderLam(); persistMix(); return; }
   const nav = t.closest("#nav button");
   if(nav){ setTab(nav.dataset.tab); return; }
   const op = t.closest("[data-open]");
@@ -1114,6 +1193,7 @@ function setupInstall(){
   syncMixInputs();
   renderDims();
   renderLayers();
+  renderParts();
   renderCards();
   renderAll();
   setTab(state.tab || "mix", true);
