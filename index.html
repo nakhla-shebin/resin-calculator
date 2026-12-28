@@ -44,7 +44,8 @@ button,input,select{font:inherit;color:inherit}
   border-bottom:1px solid var(--hair);
   background:linear-gradient(180deg,rgba(255,255,255,.028),transparent);
 }
-.mf-head-in{max-width:680px;margin:0 auto;display:flex;gap:16px;align-items:center}
+.mf-head-in{max-width:680px;margin:0 auto;display:flex;gap:16px;align-items:flex-start}
+.mf-head-in > div{flex:1;min-width:0}
 .mf-mark{
   flex:0 0 auto;width:52px;height:52px;border-radius:15px;
   background:linear-gradient(160deg,#2a2118,#1a1510);
@@ -504,7 +505,7 @@ const DENS = {glass:2.54, resin:1.15, filler:2.70};
 const LS = {mixes:"mf.mixes.v1", prices:"mf.prices.v1", mix:"mf.mix.v1", lam:"mf.lam.v1", hint:"mf.hint.v1", tab:"mf.tab.v1"};
 
 const state = {
-  mix:{batch:10, filler:25, mekp:1.5, accel:0, temp:30},
+  mix:{batch:10, filler:20, mekp:1.5, accel:0, temp:30},
   lam:{shape:"panel", len:200, wid:100, dia:60, hgt:120, thick:0, cap:true, area:2,
        layers:[{type:"CSM", weight:450, count:3}], vf:20, parts:[]},
   prices:{resin:"", mekp:"", filler:"", accel:"", glass:""},
