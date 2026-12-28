@@ -469,10 +469,6 @@ button,input,select{font:inherit;color:inherit}
       <p class="mf-lead">لا تُخلط المصلد والمسرّع معًا مباشرة أبدًا، تفاعل عنيف. أضف المسرّع للراتنج واخلطه جيدًا، ثم أضف المصلد.</p>
       <p class="mf-hint">اخلط في مكان جيد التهوية، وابتعد عن أي كمية خلطة تزيد عن حاجة الشغل قبل أن تتجمد.</p>
     </div>
-    <div class="mf-card">
-      <h2>المصادر</h2>
-      <div id="std-sources"></div>
-    </div>
   </section>
 
   <p class="mf-foot">إعداد: محمد صبحى الفرماوي · قسم البحث والتطوير</p>
@@ -618,35 +614,7 @@ function costOf(parts, p){
   return {total, any};
 }
 
-const SOURCES = [
-  {n:"Easy Composites — GPX Polyester Laminating Resin TDS",
-   t:"مصلد 1–2% بالوزن · زمن هلام 20 دقيقة عند 23°م مع 1% · تشغيل بين 15 و30°م",
-   u:"https://media.easycomposites.eu/datasheets/EC-TDS-GPX-Premium-Polyester-Laminating-Resin.pdf"},
-  {n:"United Initiators — NOROX MEKP-9",
-   t:"الجرعة المعتادة 1–3% من وزن الراتنج",
-   u:"https://www.compositesworld.com/cdn/cms/uploadedfiles/mekp-9.pdf"},
-  {n:"Nivitex — Catalyst Requirements",
-   t:"1% عند 15/25/35°م = 80/40/20 دقيقة · 2% = 40/20/10 دقيقة",
-   u:"http://www.nivitex.com/downloads/CatalystRequirements.pdf"},
-  {n:"Scott Bader — Crystic Composites Handbook",
-   t:"نسبة الراتنج للفايبر 1.8–2.3:1 للمات (30–35% فايبر) · الروڤينج 1:1 · الحشو حتى 25 جزء لكل 100",
-   u:"https://www.ecfibreglasssupplies.co.uk/user/pdf%20guides/3381_crystic-handbook-dec-05.pdf"},
-  {n:"Pergan — Curing unsaturated polyester resins",
-   t:"أثر الكوبالت: 0.2% / 0.5% / 1.0% = 40 / 15 / 7 دقيقة عند 2% مصلد",
-   u:"https://pergan.com/files/downloads/Curing_unsaturated_polyester_vinylester_and_acrylate_resins.pdf"},
-  {n:"ShapeShift — Fibre Volume Fraction",
-   t:"مات يدوي 15–22% حجمًا (25–35% وزنًا) · مات وروڤينج 25–32% حجمًا",
-   u:"https://shapeshift.tech/knowledge/fibre-volume-fraction/"},
-  {n:"Silpak — Polyester Resins TDS",
-   t:"المصلد 0.5–2% والموصى به 1–1.5%",
-   u:"https://silpak.com/content/pdf/Silpak%20TDB%20SLR22%20Polyester%20Resins.pdf"},
-  {n:"Glassfibre & Resin Supplies — Cobalt Accelerator G",
-   t:"مسرّع الكوبالت 1% يُضاف بنسبة 0.5–2% · لا يُخلط مع المصلد مباشرة",
-   u:"https://grs.ie/product/accelerator-g-1-strength-cobalt/"},
-  {n:"Turkuaz Polyester — product data",
-   t:"راتنجات الصب تُحشى حتى 60% كربونات كالسيوم من وزن الراتنج",
-   u:"https://www.turkuazpolyester.com.tr/UPLOAD/TURKUAZ-EN-RU-DM.pdf"}
-];
+
 
 /* ---------- بطاقة الأسعار ---------- */
 function pricesHTML(kind){
@@ -947,12 +915,6 @@ function printMix(id){
   setTimeout(()=>document.body.classList.remove("printing"), 500);
 }
 
-function renderSources(){
-  $("#std-sources").innerHTML = SOURCES.map(s=>`<div class="mf-src">
-      <b>${esc(s.n)}</b><span>${esc(s.t)}</span><br>
-      <a href="${s.u}" target="_blank" rel="noopener">${s.u}</a>
-    </div>`).join("");
-}
 
 /* ---------- عام ---------- */
 function toast(msg){
@@ -975,7 +937,7 @@ function renderCards(){
   $$('[data-role="prices"]').forEach(el=>{ const kind = el.closest(".mf-view").id==="view-lam"?"lam":"mix"; el.innerHTML = pricesHTML(kind); });
   $$('[data-role="save"]').forEach(el=>{ const kind = el.closest(".mf-view").id==="view-lam"?"lam":"mix"; el.innerHTML = saveHTML(kind); });
 }
-function renderAll(){ renderMix(); renderLam(); renderSaved(); renderSources(); }
+function renderAll(){ renderMix(); renderLam(); renderSaved(); }
 
 function setTab(name, silent){
   state.tab = name;
